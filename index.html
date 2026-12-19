@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET 추리논증 · 로직 아레나 v18.1</title>
+  <title>LEET 추리논증 · 로직 아레나 v19.0</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -67,6 +67,8 @@
     #penLiveCanvas { z-index: 26; }
     #noteCanvas { z-index: 10; }
     #noteLiveCanvas { z-index: 11; }
+    #pdfInkBase { z-index: 20; }
+    #pdfInkLive { z-index: 21; }
     .ink-live-canvas.drawing-active { pointer-events: auto; cursor: crosshair; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     .ink-live-canvas.drawing-active.finger-draw { touch-action: none !important; }
     .pen-active-wrap { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }
@@ -142,6 +144,9 @@
         <button type="button" data-stage="stageQuiz" class="rail-btn w-full py-2.5 rounded-xl text-forest-200 hover:bg-forest-800 flex flex-col items-center gap-0.5 text-[10.5px] font-bold transition">
           <span class="text-base">🧩</span><span>논리퀴즈</span>
         </button>
+        <button type="button" data-stage="stagePdf" class="rail-btn w-full py-2.5 rounded-xl text-forest-200 hover:bg-forest-800 flex flex-col items-center gap-0.5 text-[10.5px] font-bold transition">
+          <span class="text-base">📄</span><span>PDF원문</span>
+        </button>
         <button type="button" data-stage="stageTrace" class="rail-btn w-full py-2.5 rounded-xl text-forest-200 hover:bg-forest-800 flex flex-col items-center gap-0.5 text-[10.5px] font-bold transition">
           <span class="text-base">🧭</span><span>사고추적</span>
         </button>
@@ -178,7 +183,7 @@
           <button id="prevProbBtn" type="button" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold text-stone-700">이전</button>
           <button id="probCounterBtn" type="button" class="px-2.5 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 border border-forest-200 text-xs font-extrabold text-forest-900 transition" title="문항 번호로 바로 이동"><span id="probCounterLabel">1 / 1</span> ▾</button>
           <button id="nextProbBtn" type="button" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold text-stone-700">다음</button>
-          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200 shrink-0">추리논증 v18.1</span>
+          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200 shrink-0">추리논증 v19.0</span>
           <span id="headerProbTitle" class="hidden sm:inline text-xs font-bold text-stone-500 truncate max-w-xs ml-1">로직 아레나 데모</span>
           <button id="toggleConceptBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-forest-50 border border-forest-200 text-forest-800 text-[11px] font-bold">원리</button>
         </div>
@@ -411,6 +416,91 @@
           </div>
           <div id="quizStatus" class="text-xs font-bold text-stone-600">논리퀴즈 카드를 불러오는 중...</div>
           <div id="quizCardGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+      </main>
+
+      <!-- ==================== STAGE PDF: ORIGINAL PDF VIEWER + INK + AI VISION ==================== -->
+      <main id="stagePdf" class="stage-panel hidden flex-1 flex flex-col min-h-0 overflow-hidden">
+        <!-- PDF Top Control Bar -->
+        <div class="shrink-0 bg-white border-b border-cream-200 px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 z-20">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="togglePdfPickerBtn" type="button" class="px-3 py-1.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-amber-300 text-xs font-extrabold">📂 기출·특강 PDF 선택</button>
+            <label for="localPdfOpenInput" class="cursor-pointer px-3 py-1.5 rounded-xl bg-white hover:bg-sage-100 border border-stone-300 text-stone-800 text-xs font-extrabold">📁 내 기기 PDF</label>
+            <input id="localPdfOpenInput" type="file" accept=".pdf,application/pdf" class="hidden" />
+            <span id="pdfFileNameLabel" class="text-xs font-extrabold text-forest-900 truncate max-w-[180px] sm:max-w-xs ml-1">PDF를 선택하세요</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="pdfPrevPageBtn" type="button" class="px-2.5 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold">이전 쪽</button>
+            <span class="text-xs font-extrabold text-forest-900"><input id="pdfPageInput" type="number" min="1" value="1" class="w-12 text-center rounded-md border border-stone-300 py-0.5 text-xs font-extrabold" /> / <span id="pdfTotalPages">0</span></span>
+            <button id="pdfNextPageBtn" type="button" class="px-2.5 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold">다음 쪽</button>
+            <div class="inline-flex items-center bg-white border border-stone-200 rounded-md px-1 py-0.5 text-[11px] font-bold text-stone-600">
+              <button id="pdfZoomOutBtn" type="button" class="px-1">−</button>
+              <span id="pdfZoomLabel" class="px-1">100%</span>
+              <button id="pdfZoomInBtn" type="button" class="px-1">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible PDF Picker Drawer -->
+        <div id="pdfPickerDrawer" class="shrink-0 bg-cream-50 border-b border-cream-200 px-4 py-3 space-y-2.5 z-20">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-forest-900">📚 깃허브 pdfs/ 폴더 기출·특강 바로 열기</span>
+            <button id="closePdfPickerBtn" type="button" class="text-[11px] font-bold text-stone-400 hover:text-stone-700">접기 ✕</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5"><button type="button" data-pdfurl="./pdfs/2027.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2027</button><button type="button" data-pdfurl="./pdfs/2026.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2026</button><button type="button" data-pdfurl="./pdfs/2025.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2025</button><button type="button" data-pdfurl="./pdfs/2024.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2024</button><button type="button" data-pdfurl="./pdfs/2023.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2023</button><button type="button" data-pdfurl="./pdfs/2022.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2022</button><button type="button" data-pdfurl="./pdfs/2021.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2021</button><button type="button" data-pdfurl="./pdfs/2020.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2020</button><button type="button" data-pdfurl="./pdfs/2019.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2019</button><button type="button" data-pdfurl="./pdfs/2018.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2018</button><button type="button" data-pdfurl="./pdfs/2017.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2017</button><button type="button" data-pdfurl="./pdfs/2016.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2016</button><button type="button" data-pdfurl="./pdfs/2015.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2015</button><button type="button" data-pdfurl="./pdfs/2014.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2014</button><button type="button" data-pdfurl="./pdfs/2013.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2013</button><button type="button" data-pdfurl="./pdfs/2012.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2012</button><button type="button" data-pdfurl="./pdfs/2011.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2011</button><button type="button" data-pdfurl="./pdfs/2010.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2010</button><button type="button" data-pdfurl="./pdfs/2009.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2009</button></div>
+          <div class="flex flex-wrap gap-1.5 pt-1 border-t border-cream-200">
+            <button type="button" data-pdfurl="./pdfs/%EC%A0%84%EA%B0%9C%EB%85%84%20%EB%85%BC%EB%A6%AC%ED%80%B4%EC%A6%88%EC%9D%98%20%EC%B6%94%EC%9B%94%EC%B0%A8%EC%84%A0_leet%5B7%5D.pdf" class="load-pdf-btn px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-bold">🧩 논리퀴즈 추월차선</button>
+            <button type="button" data-pdfurl="./pdfs/%EA%B7%B8%EB%9E%98%ED%94%84%20%EA%B0%9C%EB%85%90%EC%96%B4_%EB%A9%94%EA%B0%80%EB%A1%9C%EC%8A%A4%EC%BF%A8%20%EC%9D%B4%ED%95%B4%ED%99%A9t%5B2%5D.pdf" class="load-pdf-btn px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold">📈 그래프 개념어 16+α</button>
+            <button type="button" data-pdfurl="./pdfs/%5B%EA%B5%AD%EA%B3%BC%EC%88%98%5D%20%EA%B7%B9%ED%95%9C%EA%B3%BC%20%EB%AF%B8%EB%B6%84%EC%9D%84%20%EC%A4%91%EC%8B%AC%EC%9C%BC%EB%A1%9C.pdf" class="load-pdf-btn px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold">📐 국과수 극한·미분</button>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <input id="customPdfPathInput" type="text" placeholder="pdfs/ 폴더 안 파일명 직접 입력 (예: 2026_추리논증.pdf)" class="flex-1 rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs" />
+            <button id="loadCustomPdfBtn" type="button" class="px-3 py-1.5 rounded-xl bg-forest-700 text-white text-xs font-extrabold">열기</button>
+          </div>
+        </div>
+
+        <!-- PDF Pen & AI Vision Toolbar -->
+        <div class="shrink-0 bg-sage-50 border-b border-sage-200 px-3 sm:px-5 py-1.5 flex flex-wrap items-center justify-between gap-2 z-20">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="pdfPenToggleBtn" type="button" class="px-2.5 py-1 rounded-lg bg-forest-800 text-amber-300 text-xs font-extrabold">✒️ PDF 필기 ON</button>
+            <button data-pdfcolor="#183223" data-pdfsize="2.2" type="button" class="pdf-color-btn w-4 h-4 rounded-full bg-forest-900 ring-2 ring-offset-1 ring-forest-600" title="검정/포레스트 펜"></button>
+            <button data-pdfcolor="#be123c" data-pdfsize="2.2" type="button" class="pdf-color-btn w-4 h-4 rounded-full bg-rose-700" title="빨간 펜"></button>
+            <button data-pdfcolor="#1d4ed8" data-pdfsize="2.2" type="button" class="pdf-color-btn w-4 h-4 rounded-full bg-blue-700" title="파란 펜"></button>
+            <button data-pdfcolor="rgba(250, 204, 21, 0.38)" data-pdfsize="14" type="button" class="pdf-color-btn px-2 py-0.5 rounded-md bg-yellow-200 text-yellow-900 text-[10.5px] font-extrabold border border-yellow-400" title="형광펜">🖍️ 형광</button>
+            <button id="pdfUndoBtn" type="button" class="px-2 py-0.5 rounded-md border border-stone-200 bg-white text-[11px] font-bold">↩</button>
+            <button id="pdfEraserBtn" type="button" class="px-2 py-0.5 rounded-md border border-stone-200 bg-white text-[11px] font-bold">🧹</button>
+            <button id="pdfClearBtn" type="button" class="px-2 py-0.5 rounded-md border border-stone-200 bg-white text-[11px] font-bold">🗑️</button>
+            <button id="pdfStylusBtn" type="button" class="px-2 py-0.5 rounded-md bg-forest-800 text-forest-100 text-[11px] font-bold">펜전용 ON</button>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <input id="pdfAiFocusInput" type="text" placeholder="분석할 문항·선지 (예: 12번 ③ vs ⑤)" class="w-44 sm:w-56 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs" />
+            <button id="pdfAiAnalyzeBtn" type="button" class="px-3 py-1 rounded-lg bg-forest-900 hover:bg-forest-950 text-amber-300 text-xs font-extrabold shadow-xs">✨ 현재 PDF+필기 AI 분석</button>
+          </div>
+        </div>
+
+        <!-- Split PDF Canvas + AI Vision Result -->
+        <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+          <div id="pdfScrollWrap" class="flex-1 overflow-auto smooth-scroll p-4 flex justify-center items-start bg-stone-200/70">
+            <div id="pdfStageWrap" class="relative bg-white shadow-xl border border-stone-300 inline-block">
+              <canvas id="pdfRenderCanvas" class="block"></canvas>
+              <canvas id="pdfInkBase" class="ink-base-canvas"></canvas>
+              <canvas id="pdfInkLive" class="ink-live-canvas drawing-active"></canvas>
+              <div id="pdfEmptyPlaceholder" class="w-[320px] sm:w-[560px] h-[420px] flex flex-col items-center justify-center text-center p-6 text-stone-500 space-y-2">
+                <div class="text-4xl">📄</div>
+                <div class="text-sm font-extrabold text-forest-950">원본 기출 PDF 위에서 바로 필기하고 AI 분석을 받으세요</div>
+                <p class="text-xs leading-relaxed">위에서 기출 연도 버튼을 누르거나 <b>[📁 내 기기 PDF]</b>로 PDF를 열면,<br/>애플펜슬로 밑줄·소거·체크한 <b>실제 화면 그대로</b> Gemini Vision이 분석해 드립니다.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Vision Analysis Side Panel (Collapsible) -->
+          <aside id="pdfAiResultPane" class="hidden lg:w-[420px] shrink-0 bg-cream-50 border-t lg:border-t-0 lg:border-l border-cream-200 overflow-y-auto smooth-scroll p-4 space-y-3 text-xs">
+            <div class="flex items-center justify-between border-b border-cream-200 pb-2">
+              <span class="font-extrabold text-forest-950">✨ PDF 실제 화면 · 필기 AI 분석</span>
+              <button id="closePdfAiPaneBtn" type="button" class="text-stone-400 hover:text-stone-700 font-bold">닫기 ✕</button>
+            </div>
+            <div id="pdfAiResultContent" class="space-y-3"></div>
+          </aside>
         </div>
       </main>
 
@@ -1878,6 +1968,188 @@ ${p.bogi ? '<보기>\n' + p.bogi : ''}
       }
     }
 
+    /* ==================== IN-APP PDF VIEWER + INK + AI VISION ==================== */
+    app.pdf = {
+      doc: null,
+      key: '',
+      page: 1,
+      total: 0,
+      scale: 1.35,
+      penOn: true,
+      color: '#183223',
+      size: 2.2,
+      eraser: false,
+      strokes: []
+    };
+
+    function getPdfStrokeKey() { return `churi_pdfink_${app.pdf.key}_p${app.pdf.page}`; }
+    function loadPdfStrokes() {
+      try {
+        const raw = localStorage.getItem(getPdfStrokeKey());
+        app.pdf.strokes = raw ? JSON.parse(raw) : [];
+      } catch (e) { app.pdf.strokes = []; }
+    }
+    function savePdfStrokes() {
+      if (!app.pdf.key) return;
+      try { localStorage.setItem(getPdfStrokeKey(), JSON.stringify(app.pdf.strokes)); }
+      catch (e) {
+        if (e && (e.name === 'QuotaExceededError' || e.code === 22)) toast('⚠️ 저장 공간이 부족합니다.', 'error');
+      }
+    }
+
+    function updatePdfPenUI() {
+      $('pdfInkLive').classList.toggle('drawing-active', app.pdf.penOn);
+      $('pdfInkLive').classList.toggle('finger-draw', app.pdf.penOn && !app.stylusOnly);
+      $('pdfStageWrap').classList.toggle('pen-active-wrap', app.pdf.penOn);
+      $('pdfPenToggleBtn').textContent = app.pdf.penOn ? '✒️ PDF 필기 ON' : '✒️ PDF 필기 OFF';
+      $('pdfPenToggleBtn').className = app.pdf.penOn
+        ? 'px-2.5 py-1 rounded-lg bg-forest-800 text-amber-300 text-xs font-extrabold'
+        : 'px-2.5 py-1 rounded-lg border border-stone-300 bg-white text-stone-700 text-xs font-extrabold';
+      $('pdfStylusBtn').textContent = app.stylusOnly ? '펜전용 ON' : '손가락 허용';
+    }
+
+    async function renderPdfPage(num) {
+      if (!app.pdf.doc) return;
+      const pno = Math.max(1, Math.min(app.pdf.total, Number(num) || 1));
+      app.pdf.page = pno;
+      $('pdfPageInput').value = pno;
+      $('pdfZoomLabel').textContent = Math.round((app.pdf.scale / 1.35) * 100) + '%';
+      const page = await app.pdf.doc.getPage(pno);
+      const vp = page.getViewport({ scale: app.pdf.scale });
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rc = $('pdfRenderCanvas');
+      rc.style.width = vp.width + 'px';
+      rc.style.height = vp.height + 'px';
+      rc.width = Math.round(vp.width * dpr);
+      rc.height = Math.round(vp.height * dpr);
+      const rctx = rc.getContext('2d');
+      rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      $('pdfEmptyPlaceholder').classList.add('hidden');
+      await page.render({ canvasContext: rctx, viewport: vp }).promise;
+      loadPdfStrokes();
+      app.surfaces.pdf?.sync();
+      app.surfaces.pdf?.redraw();
+    }
+
+    async function openPdfInViewer(source, displayName, startPage) {
+      if (!window.pdfjsLib) { toast('PDF.js 로드 중입니다.', 'warn'); return; }
+      $('pdfFileNameLabel').textContent = '⏳ 불러오는 중...';
+      try {
+        const loadingTask = (typeof source === 'string')
+          ? pdfjsLib.getDocument(source)
+          : pdfjsLib.getDocument({ data: source });
+        const pdfDoc = await loadingTask.promise;
+        app.pdf.doc = pdfDoc;
+        app.pdf.key = displayName || 'local_pdf';
+        app.pdf.total = pdfDoc.numPages;
+        $('pdfFileNameLabel').textContent = displayName;
+        $('pdfTotalPages').textContent = pdfDoc.numPages;
+        $('pdfPickerDrawer').classList.add('hidden');
+        await renderPdfPage(startPage || 1);
+        toast(`📄 ${displayName} (${pdfDoc.numPages}쪽) 로드 완료!`);
+      } catch (err) {
+        $('pdfFileNameLabel').textContent = 'PDF 로드 실패';
+        toast('PDF를 불러올 수 없습니다. 깃허브 pdfs/ 폴더에 파일이 있는지 확인하거나 [📁 내 기기 PDF]를 이용해 주세요.', 'error');
+      }
+    }
+
+    async function analyzePdfScreenWithAi() {
+      if (!app.pdf.doc) { toast('먼저 PDF를 열어주세요.', 'warn'); return; }
+      if (!app.apiKey) {
+        toast('⚙️ 설정에서 Gemini API 키를 먼저 등록해 주세요.', 'warn');
+        $('settingsModal').classList.remove('hidden');
+        return;
+      }
+      const btn = $('pdfAiAnalyzeBtn');
+      btn.disabled = true; btn.textContent = '⏳ 화면 분석 중...';
+      try {
+        const rc = $('pdfRenderCanvas'), ic = $('pdfInkBase');
+        const merged = document.createElement('canvas');
+        merged.width = rc.width; merged.height = rc.height;
+        const mctx = merged.getContext('2d');
+        mctx.fillStyle = '#ffffff';
+        mctx.fillRect(0, 0, merged.width, merged.height);
+        mctx.drawImage(rc, 0, 0);
+        if (ic.width > 0 && ic.height > 0) mctx.drawImage(ic, 0, 0, merged.width, merged.height);
+        const b64 = merged.toDataURL('image/jpeg', 0.85).split(',')[1];
+        const focus = ($('pdfAiFocusInput').value || '').trim();
+
+        const prompt = `당신은 LEET 추리논증 만점자이자 인지과학 기반 논리 코치입니다.
+첨부된 이미지는 학생이 **실제 기출/특강 PDF 시험지 위에 애플펜슬로 직접 밑줄·동그라미·소거(X)·체크한 화면**입니다.
+${focus ? `학생이 특히 분석을 요청한 대상: "${focus}"` : '이미지에서 학생이 필기하거나 체크한 문항을 중심으로 분석하세요.'}
+
+학생의 실제 손글씨/체크 흔적을 정확히 읽어내고, 반드시 아래 형식의 **순수 JSON 객체 하나만** 출력하세요.
+{
+  "detectedProblem": "이미지에서 인식한 문항 번호 및 핵심 주제",
+  "handwritingTrace": "학생이 지문/선지에 밑줄·동그라미·X표시·체크한 흔적을 구체적으로 읽고, 학생이 어떤 사고 과정을 거쳤는지 진단 (2~3문장)",
+  "trapPattern": "학생이 걸린 논리 함정 또는 완벽 일치 여부",
+  "stepByStepGuide": [
+    "1단계: 지문 핵심 조건/규칙 정리",
+    "2단계: 결정적 추론 및 경우의 수/반례 처리",
+    "3단계: 정답 도출"
+  ],
+  "optionSummary": [
+    { "label": "① 또는 ㄱ", "truth": "TRUE | FALSE", "reason": "지문 근거 기반 1~2문장 엄밀 판단" }
+  ],
+  "prescription": "다음에 이 유형을 만났을 때 학생이 취해야 할 1~2문장 실전 행동 처방"
+}`;
+        const candidates = await getCandidateModels();
+        let data = null, lastErr = '';
+        for (const model of candidates) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(app.apiKey.trim())}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: b64 } }] }],
+              generationConfig: { temperature: 0.15, maxOutputTokens: 4096, responseMimeType: 'application/json' }
+            })
+          });
+          if (res.ok) { data = await res.json(); break; }
+          lastErr = `HTTP ${res.status} (${model})`;
+          if (res.status === 400 || res.status === 401 || res.status === 403) break;
+        }
+        if (!data) throw new Error(lastErr || 'API 응답 없음');
+        const txt = data?.candidates?.[0]?.content?.parts?.map(x => x.text || '').join('') || '';
+        const cleaned = txt.trim().replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
+        const sIdx = cleaned.indexOf('{'), eIdx = cleaned.lastIndexOf('}');
+        if (sIdx === -1 || eIdx === -1) throw new Error('JSON 파싱 실패');
+        const v = JSON.parse(cleaned.slice(sIdx, eIdx + 1));
+
+        $('pdfAiResultPane').classList.remove('hidden');
+        $('pdfAiResultContent').innerHTML = `
+          <div class="rounded-2xl bg-forest-900 text-cream-50 p-4 space-y-1.5">
+            <div class="text-[11px] font-extrabold text-amber-300">🎯 ${esc(v.detectedProblem || 'PDF 문항 분석')}</div>
+            <div class="text-xs font-extrabold text-white">함정 진단: ${esc(v.trapPattern || '-')}</div>
+          </div>
+          <div class="rounded-2xl bg-white border border-forest-200 p-3.5 space-y-1">
+            <div class="font-extrabold text-forest-900">✏️ 내 필기·체크 흔적 판독</div>
+            <p class="text-stone-700 leading-relaxed">${esc(v.handwritingTrace || '')}</p>
+          </div>
+          ${Array.isArray(v.stepByStepGuide) ? `<div class="rounded-2xl bg-white border border-cream-200 p-3.5 space-y-1.5">
+            <div class="font-extrabold text-forest-950">🪜 단계별 정석 풀이</div>
+            ${v.stepByStepGuide.map((s, i) => `<div class="bg-cream-50 rounded-xl p-2 text-stone-800 leading-relaxed"><b class="text-forest-800 mr-1">${i+1}.</b>${esc(s)}</div>`).join('')}
+          </div>` : ''}
+          ${Array.isArray(v.optionSummary) ? `<div class="space-y-1.5">
+            <div class="font-extrabold text-forest-950">⚖️ 선지·보기 정오 판단</div>
+            ${v.optionSummary.map(o => `<div class="rounded-xl border ${o.truth==='TRUE'?'border-forest-500 bg-forest-50/60':'border-cream-200 bg-white'} p-2.5 space-y-0.5">
+              <div class="flex items-center justify-between"><b class="text-stone-900">${esc(o.label)}</b><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${o.truth==='TRUE'?'bg-forest-700 text-white':'bg-rose-100 text-rose-800'}">${o.truth==='TRUE'?'⭕ 참':'❌ 거짓'}</span></div>
+              <p class="text-stone-700 leading-relaxed">${esc(o.reason)}</p>
+            </div>`).join('')}
+          </div>` : ''}
+          ${v.prescription ? `<div class="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 space-y-1">
+            <div class="font-extrabold text-amber-950">🩺 실전 행동 처방</div>
+            <p class="text-amber-900 leading-relaxed">${esc(v.prescription)}</p>
+          </div>` : ''}
+        `;
+        toast('✨ PDF 실제 화면 + 필기 AI 분석 완료!');
+      } catch (err) {
+        toast('PDF AI 분석 오류: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = '✨ 현재 PDF+필기 AI 분석';
+      }
+    }
+
     /* ==================== EVENTS ==================== */
     function updatePenUI() {
       $('penLiveCanvas').classList.toggle('drawing-active', app.penOn);
@@ -1913,6 +2185,10 @@ ${p.bogi ? '<보기>\n' + p.bogi : ''}
 
       app.surfaces.problem = createInkSurface('penCanvas', 'penLiveCanvas', 'problemPaper', () => app.state.penStrokes, () => app.penOn, () => ({ tool: app.penEraser ? 'eraser' : 'pen', color: app.penColor, size: 2.2 }));
       app.surfaces.note = createInkSurface('noteCanvas', 'noteLiveCanvas', 'noteCanvasWrap', () => app.state.noteStrokes, () => true, () => ({ tool: 'pen', color: app.noteColor, size: 2.0 }));
+      app.surfaces.pdf = createInkSurface('pdfInkBase', 'pdfInkLive', 'pdfStageWrap', () => app.pdf.strokes, () => app.pdf.penOn, () => ({ tool: app.pdf.eraser ? 'eraser' : 'pen', color: app.pdf.color, size: app.pdf.size }));
+      // Save PDF strokes automatically on pointerup
+      $('pdfInkLive').addEventListener('pointerup', () => savePdfStrokes());
+      $('pdfInkLive').addEventListener('pointercancel', () => savePdfStrokes());
 
       renderProblem(); updatePenUI(); updateSrsBadge();
 
@@ -1942,6 +2218,46 @@ ${p.bogi ? '<보기>\n' + p.bogi : ''}
       $('probCounterBtn').onclick = () => { renderJumpGrid(); $('probJumpBar').classList.toggle('hidden'); };
       $('closeJumpBarBtn').onclick = () => $('probJumpBar').classList.add('hidden');
       $('toggleConceptBtn').onclick = () => $('conceptBox').classList.toggle('hidden');
+      $('openOrigPdfBtn').onclick = (e) => {
+        e.preventDefault();
+        const ch = curChapter(), p = curProblem();
+        const pdfFile = p.pdfFile || ch.pdfFile || '';
+        const pdfUrl = p.pdfUrl || ch.pdfUrl || (pdfFile ? `./pdfs/${encodeURIComponent(pdfFile)}` : '');
+        const pdfPage = p.pdfPage || ch.pdfPage || 1;
+        if (!pdfUrl) return;
+        switchStage('stagePdf');
+        openPdfInViewer(pdfUrl, pdfFile || '원문 PDF', pdfPage);
+      };
+      $('togglePdfPickerBtn').onclick = () => $('pdfPickerDrawer').classList.toggle('hidden');
+      $('closePdfPickerBtn').onclick = () => $('pdfPickerDrawer').classList.add('hidden');
+      $('loadCustomPdfBtn').onclick = () => {
+        const fn = ($('customPdfPathInput').value || '').trim();
+        if (!fn) return;
+        const url = fn.startsWith('http') || fn.startsWith('./') ? fn : `./pdfs/${encodeURIComponent(fn)}`;
+        openPdfInViewer(url, fn, 1);
+      };
+      $('localPdfOpenInput').onchange = async (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        openPdfInViewer(await f.arrayBuffer(), f.name, 1);
+        e.target.value = '';
+      };
+      $('pdfPrevPageBtn').onclick = () => renderPdfPage(app.pdf.page - 1);
+      $('pdfNextPageBtn').onclick = () => renderPdfPage(app.pdf.page + 1);
+      $('pdfPageInput').onchange = (e) => renderPdfPage(e.target.value);
+      $('pdfZoomInBtn').onclick = () => { app.pdf.scale = Math.min(2.4, +(app.pdf.scale + 0.2).toFixed(2)); renderPdfPage(app.pdf.page); };
+      $('pdfZoomOutBtn').onclick = () => { app.pdf.scale = Math.max(0.8, +(app.pdf.scale - 0.2).toFixed(2)); renderPdfPage(app.pdf.page); };
+      $('pdfPenToggleBtn').onclick = () => { app.pdf.penOn = !app.pdf.penOn; app.pdf.eraser = false; updatePdfPenUI(); };
+      document.querySelectorAll('.pdf-color-btn').forEach(b => b.onclick = () => {
+        app.pdf.color = b.dataset.pdfcolor;
+        app.pdf.size = Number(b.dataset.pdfsize || 2.2);
+        app.pdf.eraser = false; app.pdf.penOn = true; updatePdfPenUI();
+      });
+      $('pdfUndoBtn').onclick = () => { app.surfaces.pdf?.undo(); savePdfStrokes(); };
+      $('pdfEraserBtn').onclick = () => { app.pdf.eraser = !app.pdf.eraser; app.pdf.penOn = true; updatePdfPenUI(); };
+      $('pdfClearBtn').onclick = () => { app.surfaces.pdf?.clear(); savePdfStrokes(); };
+      $('pdfStylusBtn').onclick = () => { app.stylusOnly = !app.stylusOnly; updatePenUI(); updatePdfPenUI(); };
+      $('pdfAiAnalyzeBtn').onclick = analyzePdfScreenWithAi;
+      $('closePdfAiPaneBtn').onclick = () => $('pdfAiResultPane').classList.add('hidden');
 
       $('twoChoice30Btn').onclick = startTwoChoiceTimer;
       $('passProbBtn').onclick = () => {
@@ -2023,6 +2339,8 @@ ${p.bogi ? '<보기>\n' + p.bogi : ''}
         if (mark && !app.penOn) { app.state.highlights = app.state.highlights.filter(h => h.id !== mark.dataset.hlid); saveProbState(); renderProblem(); return; }
         const closeM = e.target.closest('[data-closemodal]');
         if (closeM) { $(closeM.dataset.closemodal).classList.add('hidden'); return; }
+        const loadPdfB = e.target.closest('.load-pdf-btn');
+        if (loadPdfB) { openPdfInViewer(loadPdfB.dataset.pdfurl, loadPdfB.textContent.trim() + '.pdf', 1); return; }
         const loadB = e.target.closest('.load-book-btn');
         if (loadB) { loadBookFromData(loadB.dataset.loadbook); return; }
         const openQz = e.target.closest('.open-quiz-btn');
