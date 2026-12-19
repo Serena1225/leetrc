@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET 추리논증 · 로직 아레나 v15.1</title>
+  <title>LEET 추리논증 · 로직 아레나 v16.0</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -174,7 +174,7 @@
           <button id="prevProbBtn" type="button" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold text-stone-700">이전</button>
           <button id="probCounterBtn" type="button" class="px-2.5 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 border border-forest-200 text-xs font-extrabold text-forest-900 transition" title="문항 번호로 바로 이동"><span id="probCounterLabel">1 / 1</span> ▾</button>
           <button id="nextProbBtn" type="button" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold text-stone-700">다음</button>
-          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200 shrink-0">추리논증 v15.1</span>
+          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200 shrink-0">추리논증 v16.0</span>
           <span id="headerProbTitle" class="hidden sm:inline text-xs font-bold text-stone-500 truncate max-w-xs ml-1">로직 아레나 데모</span>
           <button id="toggleConceptBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-forest-50 border border-forest-200 text-forest-800 text-[11px] font-bold">원리</button>
         </div>
@@ -296,6 +296,13 @@
                   <button id="addWrongBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold">🔖 오답 저장</button>
                 </div>
               </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span class="font-extrabold text-forest-900 mr-1">🧠 메타인지 확신도:</span>
+                <button type="button" data-conf="high" class="conf-btn px-2.5 py-1 rounded-full border border-stone-200 bg-cream-50 text-stone-700 font-bold transition">확실함 (90%+)</button>
+                <button type="button" data-conf="mid" class="conf-btn px-2.5 py-1 rounded-full border border-stone-200 bg-cream-50 text-stone-700 font-bold transition">2지선다 고민</button>
+                <button type="button" data-conf="low" class="conf-btn px-2.5 py-1 rounded-full border border-stone-200 bg-cream-50 text-stone-700 font-bold transition">감·찍음</button>
+                <span id="confAlertBadge" class="hidden ml-auto px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 font-extrabold">🔥 고확신 오답 (최우선 교정)</span>
+              </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 <input id="whyPickedInput" type="text" placeholder="① 내가 고른 선지를 왜 맞다고 생각했나? (딱 1줄)"
                   class="w-full rounded-xl border border-stone-300 bg-cream-50 px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-forest-600" />
@@ -320,10 +327,37 @@
       </main>
 
       <!-- ==================== STAGE 2: FULL-WIDTH AI THOUGHT TRACKING & OPTION MATRIX ==================== -->
-      <main id="stageTrace" class="stage-panel hidden flex-1 overflow-y-auto smooth-scroll p-4 sm:p-6 pb-24">
-        <div class="max-w-5xl mx-auto space-y-5">
-          <div id="verifyContent" class="space-y-4"></div>
-          <div id="explainContent" class="space-y-4"></div>
+      <main id="stageTrace" class="stage-panel hidden flex-1 flex flex-col min-h-0 overflow-hidden">
+        <!-- Sticky Trace Action Bar (Fixes navigation dead-end!) -->
+        <div class="shrink-0 bg-white border-b border-cream-200 px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 z-20 shadow-2xs">
+          <div class="flex items-center gap-2">
+            <button id="traceBackBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-extrabold transition">← 문제로 돌아가기</button>
+            <button id="traceToggleSplitBtn" type="button" class="px-3 py-1.5 rounded-xl bg-sage-100 hover:bg-sage-200 border border-sage-300 text-forest-900 text-xs font-extrabold transition">📖 지문·선지 함께 보기</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="traceSaveWrongBtn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-extrabold">🔖 오답 저장</button>
+            <button id="traceNextProbBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-forest-600 hover:bg-forest-700 text-white text-xs font-extrabold transition">다음 문항 풀기 →</button>
+          </div>
+        </div>
+
+        <!-- Split-Reference + Trace Content -->
+        <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+          <!-- Collapsible Problem Reference Pane (Eliminates Split-Attention Cognitive Load) -->
+          <aside id="traceRefPane" class="hidden lg:w-[44%] shrink-0 bg-cream-50 border-b lg:border-b-0 lg:border-r border-cream-200 overflow-y-auto smooth-scroll p-4 sm:p-5 space-y-3 text-xs">
+            <div class="flex items-center justify-between border-b border-cream-200 pb-2">
+              <span class="font-extrabold text-forest-900">📖 원문 지문 · 선지 대조</span>
+              <button id="closeTraceRefBtn" type="button" class="text-stone-400 hover:text-stone-700 font-bold">닫기 ✕</button>
+            </div>
+            <div id="traceRefContent" class="space-y-3"></div>
+          </aside>
+
+          <!-- AI Trace & Option Matrix -->
+          <div class="flex-1 overflow-y-auto smooth-scroll p-4 sm:p-6 pb-24">
+            <div class="max-w-5xl mx-auto space-y-5">
+              <div id="verifyContent" class="space-y-4"></div>
+              <div id="explainContent" class="space-y-4"></div>
+            </div>
+          </div>
         </div>
       </main>
 
@@ -645,7 +679,13 @@
     function saveProbState() {
       const p = curProblem();
       if (!p || !app.state) return;
-      try { localStorage.setItem('churi_st_' + p.id, JSON.stringify(app.state)); } catch (e) {}
+      try {
+        localStorage.setItem('churi_st_' + p.id, JSON.stringify(app.state));
+      } catch (e) {
+        if (e && (e.name === 'QuotaExceededError' || e.code === 22)) {
+          toast('⚠️ 브라우저 저장 공간이 가득 찼습니다. 오답노트 백업 후 불필요한 필기를 정리해 주세요.', 'error');
+        }
+      }
     }
 
     /* ==================== STAGE SWITCHING ==================== */
@@ -907,6 +947,7 @@
       updatePaceBar();
       stopTwoChoiceTimer();
       $('drillAlertBanner').classList.add('hidden');
+      switchStage('stageArena');
       renderProblem();
       renderJumpGrid();
     }
@@ -1011,13 +1052,44 @@
 
       $('whyPickedInput').value = app.state.whyPicked || '';
       $('whyRejectedInput').value = app.state.whyRejected || '';
+      renderConfidenceUI();
       renderExtracted();
       renderGradeBanner();
       renderTraceAndExplain();
       setTimeout(() => { app.surfaces.problem?.sync(); app.surfaces.note?.sync(); }, 40);
     }
 
-    function renderExtracted() {
+    function renderConfidenceUI() {
+      const conf = app.state?.confidence || '';
+      const p = curProblem();
+      document.querySelectorAll('.conf-btn').forEach(b => {
+        const on = b.dataset.conf === conf;
+        b.className = 'conf-btn px-2.5 py-1 rounded-full border text-[11px] transition ' +
+          (on ? 'bg-forest-800 border-forest-900 text-amber-300 font-extrabold' : 'border-stone-200 bg-cream-50 text-stone-700 font-bold hover:bg-sage-100');
+      });
+      const isHyperErr = app.state.graded && p.answer && app.state.picked && app.state.picked !== p.answer && conf === 'high';
+      $('confAlertBadge').classList.toggle('hidden', !isHyperErr);
+    }
+
+    function renderTraceRef() {
+      const p = curProblem();
+      $('traceRefContent').innerHTML = `
+        <div class="rounded-xl bg-sage-50 border-l-4 border-l-forest-800 p-3 font-extrabold text-stone-900 leading-relaxed">${esc(p.stem || '')}</div>
+        ${p.passage ? `<div class="rounded-xl bg-white border border-cream-200 p-3.5 text-stone-800 leading-[1.8] whitespace-pre-line">${esc(p.passage)}</div>` : ''}
+        ${p.bogi ? `<div class="rounded-xl bg-amber-50/60 border border-amber-200 p-3 text-stone-800 leading-relaxed whitespace-pre-line"><div class="font-extrabold text-amber-900 mb-1">&lt;보기&gt;</div>${esc(p.bogi)}</div>` : ''}
+        ${(p.choices || []).length ? `<div class="space-y-1.5">${p.choices.map((c, i) => {
+          const n = i + 1;
+          const isAns = p.answer === n;
+          const isPick = app.state.picked === n;
+          let cls = 'bg-white border-cream-200 text-stone-800';
+          if (isAns) cls = 'bg-forest-100 border-forest-500 text-forest-950 font-bold';
+          else if (isPick) cls = 'bg-rose-50 border-rose-300 text-rose-900 font-bold';
+          return `<div class="rounded-xl border p-2.5 leading-snug ${cls}"><span class="font-extrabold mr-1.5">${CIRCLED[i]}</span>${esc(c)}</div>`;
+        }).join('')}</div>` : ''}
+      `;
+    }
+
+        function renderExtracted() {
       const cls = {
         claim: 'bg-forest-100 text-forest-900 border-forest-300',
         premise: 'bg-amber-50 text-amber-900 border-amber-200',
@@ -1188,6 +1260,7 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
     }
 
     function renderTraceAndExplain() {
+      renderTraceRef();
       const vBox = $('verifyContent'), eBox = $('explainContent');
       const p = curProblem(), v = app.state?.aiVerify;
       if (!v) {
@@ -1605,6 +1678,19 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
       };
       $('closeScratchBtn').onclick = () => $('scratchDrawer').classList.add('hidden');
 
+      $('traceBackBtn').onclick = () => switchStage('stageArena');
+      $('traceToggleSplitBtn').onclick = () => { renderTraceRef(); $('traceRefPane').classList.toggle('hidden'); };
+      $('closeTraceRefBtn').onclick = () => $('traceRefPane').classList.add('hidden');
+      $('traceSaveWrongBtn').onclick = () => { addWrongCurrent('오답'); toast('🔖 오답노트에 저장되었습니다.'); };
+      $('traceNextProbBtn').onclick = () => {
+        const len = (curChapter().problems || []).length;
+        if (app.curProbIdx + 1 < len) goToProblem(app.curProbIdx + 1);
+        else { toast('마지막 문항입니다! 문제 화면으로 돌아갑니다.'); switchStage('stageArena'); }
+      };
+      document.querySelectorAll('.conf-btn').forEach(b => b.onclick = () => {
+        app.state.confidence = (app.state.confidence === b.dataset.conf) ? '' : b.dataset.conf;
+        saveProbState(); renderConfidenceUI();
+      });
       $('prevProbBtn').onclick = () => goToProblem(app.curProbIdx - 1);
       $('nextProbBtn').onclick = () => goToProblem(app.curProbIdx + 1);
       $('probCounterBtn').onclick = () => { renderJumpGrid(); $('probJumpBar').classList.toggle('hidden'); };
