@@ -134,6 +134,9 @@
         <button type="button" data-stage="stageArena" class="rail-btn w-full py-2.5 rounded-xl bg-forest-700 text-white flex flex-col items-center gap-0.5 text-[10.5px] font-extrabold transition">
           <span class="text-base">⚖️</span><span>문제·소거</span>
         </button>
+        <button type="button" data-stage="stageSpecial" class="rail-btn w-full py-2.5 rounded-xl text-forest-200 hover:bg-forest-800 flex flex-col items-center gap-0.5 text-[10.5px] font-bold transition">
+          <span class="text-base">🌟</span><span>특강·성지</span>
+        </button>
         <button type="button" data-stage="stageTrace" class="rail-btn w-full py-2.5 rounded-xl text-forest-200 hover:bg-forest-800 flex flex-col items-center gap-0.5 text-[10.5px] font-bold transition">
           <span class="text-base">🧭</span><span>사고추적</span>
         </button>
@@ -308,6 +311,25 @@
         </div>
       </main>
 
+      <!-- ==================== STAGE SPECIAL: SPECIAL LECTURE CARDS ==================== -->
+      <main id="stageSpecial" class="stage-panel hidden flex-1 overflow-y-auto smooth-scroll p-4 sm:p-6 pb-24">
+        <div class="max-w-5xl mx-auto space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-forest-950">🌟 특강 · 성지순례 주제별 카드</h2>
+              <p class="text-xs text-stone-500 mt-0.5">카드를 클릭하면 해당 주제의 지문·문항으로 바로 들어가 풀 수 있습니다.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="reloadSpecialBtn" type="button" class="px-3 py-1.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-amber-300 text-xs font-extrabold">🔄 data/special.json 불러오기</button>
+              <label for="localSpecialInput" class="cursor-pointer px-3 py-1.5 rounded-xl bg-white hover:bg-sage-100 border border-stone-300 text-stone-800 text-xs font-extrabold">📂 special.json 열기</label>
+              <input id="localSpecialInput" type="file" accept=".json,application/json" class="hidden" />
+            </div>
+          </div>
+          <div id="specialStatus" class="text-xs font-bold text-stone-600">카드를 불러오는 중...</div>
+          <div id="specialCardGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+      </main>
+
       <!-- ==================== STAGE 3: WRONG & PASS ARCHIVE ==================== -->
       <main id="stageWrong" class="stage-panel hidden flex-1 overflow-y-auto smooth-scroll p-4 sm:p-6 pb-24">
         <div class="max-w-4xl mx-auto space-y-4">
@@ -373,6 +395,7 @@
         <div class="space-y-3">
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" data-loadbook="zero" class="load-book-btn px-3.5 py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-amber-300 text-xs font-extrabold">🎯 영점잡기 (408문항)</button>
+            <button type="button" data-loadbook="special" class="load-book-btn px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold">🌟 특강·성지순례</button>
             <button type="button" data-loadbook="ng" class="load-book-btn px-3.5 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-extrabold">📐 논개매 6.3</button>
             <button type="button" data-loadbook="gy" class="load-book-btn px-3.5 py-2 rounded-xl bg-stone-700 hover:bg-stone-800 text-white text-xs font-extrabold">⚖️ 강약매 6.3</button>
             <label for="localJsonInput" class="cursor-pointer px-3.5 py-2 rounded-xl bg-white hover:bg-sage-100 border border-stone-300 text-stone-800 text-xs font-extrabold">📂 JSON 열기</label>
@@ -584,6 +607,7 @@
       });
       if (stageId === 'stageArena') setTimeout(() => app.surfaces.problem?.sync(), 40);
       if (stageId === 'stageWrong') renderWrongList();
+      if (stageId === 'stageSpecial' && !app.specialLoaded) loadSpecialCards();
     }
 
     /* ==================== PACE & DRILL TIMERS ==================== */
@@ -1313,6 +1337,44 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
       } catch (err) { $('libraryStatus').textContent = '❌ PDF 변환 오류: ' + err.message; }
     }
 
+    /* ==================== SPECIAL LECTURE CARDS ==================== */
+    app.specialData = null;
+    app.specialLoaded = false;
+
+    function renderSpecialCards(json) {
+      app.specialData = json;
+      app.specialLoaded = true;
+      const chs = Array.isArray(json.chapters) ? json.chapters : [];
+      $('specialStatus').textContent = `✅ ${json.title || '특강·성지순례'} — 총 ${chs.length}개 주제 카드 (${json.totalProblems || chs.reduce((a,c)=>a+(c.problems||[]).length,0)}문항)`;
+      $('specialCardGrid').innerHTML = chs.map((c, idx) => `
+        <button type="button" data-openspecial="${idx}" class="open-special-btn group text-left bg-white rounded-2xl border border-cream-200 hover:border-forest-600 hover:shadow-md p-4 flex flex-col justify-between gap-3 transition">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10.5px] font-extrabold px-2.5 py-0.5 rounded-full bg-forest-50 text-forest-800 border border-forest-200">${esc(c.tag || '특강')}</span>
+              <span class="text-[11px] font-extrabold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full">${(c.problems || []).length}문항</span>
+            </div>
+            <div class="text-sm font-extrabold text-stone-900 group-hover:text-forest-800 leading-snug">${esc(c.title)}</div>
+            <p class="text-[11.5px] text-stone-500 leading-relaxed line-clamp-2">${esc(c.summary || '')}</p>
+          </div>
+          <div class="pt-2 border-t border-cream-200 flex items-center justify-between text-[11px] font-extrabold text-forest-800">
+            <span>바로 풀기</span>
+            <span class="group-hover:translate-x-1 transition-transform">→</span>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    async function loadSpecialCards() {
+      $('specialStatus').textContent = '⏳ data/special.json 불러오는 중...';
+      try {
+        const res = await fetch(`./data/special.json?v=${Date.now()}`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        renderSpecialCards(await res.json());
+      } catch (err) {
+        $('specialStatus').textContent = '⚠️ data/special.json이 아직 깃허브 data/ 폴더에 없습니다. special.json을 data/ 폴더에 올리거나 우측 [📂 special.json 열기]로 바로 열어주세요.';
+      }
+    }
+
     /* ==================== EVENTS ==================== */
     function updatePenUI() {
       $('penLiveCanvas').classList.toggle('drawing-active', app.penOn);
@@ -1444,6 +1506,15 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
         if (closeM) { $(closeM.dataset.closemodal).classList.add('hidden'); return; }
         const loadB = e.target.closest('.load-book-btn');
         if (loadB) { loadBookFromData(loadB.dataset.loadbook); return; }
+        const openSp = e.target.closest('.open-special-btn');
+        if (openSp && app.specialData) {
+          applyLoadedBook(app.specialData);
+          app.curChapIdx = Number(openSp.dataset.openspecial);
+          app.curProbIdx = 0;
+          switchStage('stageArena');
+          renderProblem();
+          return;
+        }
         const pickC = e.target.closest('.pick-chap-btn');
         if (pickC) { app.curChapIdx = Number(pickC.dataset.pickchap); app.curProbIdx = 0; $('libraryModal').classList.add('hidden'); switchStage('stageArena'); renderProblem(); return; }
         const delW = e.target.closest('[data-delwrong]');
@@ -1467,6 +1538,11 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
 
       $('openLibraryBtn').onclick = () => { renderChapterGrid(''); $('libraryModal').classList.remove('hidden'); };
       $('chapterSearchInput').oninput = (e) => renderChapterGrid(e.target.value);
+      $('reloadSpecialBtn').onclick = () => loadSpecialCards();
+      $('localSpecialInput').onchange = async (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        try { renderSpecialCards(JSON.parse(await f.text())); toast(`✅ ${f.name} 특강 카드 로드 완료!`); } catch (err) { toast('JSON 오류', 'error'); }
+      };
       $('localJsonInput').onchange = async (e) => {
         const f = e.target.files?.[0]; if (!f) return;
         try { applyLoadedBook(JSON.parse(await f.text())); toast(`✅ ${f.name} 로드 완료!`); } catch (err) { toast('JSON 오류', 'error'); }
