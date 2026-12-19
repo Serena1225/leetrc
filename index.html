@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET 추리논증 · 로직 아레나 v16.0</title>
+  <title>LEET 추리논증 · 로직 아레나 v17.0</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -142,8 +142,9 @@
         <button type="button" data-stage="stageTrace" class="rail-btn w-full py-2.5 rounded-xl text-forest-200 hover:bg-forest-800 flex flex-col items-center gap-0.5 text-[10.5px] font-bold transition">
           <span class="text-base">🧭</span><span>사고추적</span>
         </button>
-        <button type="button" data-stage="stageWrong" class="rail-btn w-full py-2.5 rounded-xl text-forest-200 hover:bg-forest-800 flex flex-col items-center gap-0.5 text-[10.5px] font-bold transition">
+        <button type="button" data-stage="stageWrong" class="rail-btn relative w-full py-2.5 rounded-xl text-forest-200 hover:bg-forest-800 flex flex-col items-center gap-0.5 text-[10.5px] font-bold transition">
           <span class="text-base">🔖</span><span>오답·패스</span>
+          <span id="srsDueBadge" class="hidden absolute top-1 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9.5px] font-extrabold flex items-center justify-center">0</span>
         </button>
 
         <div class="w-8 h-px bg-forest-800 my-1"></div>
@@ -174,7 +175,7 @@
           <button id="prevProbBtn" type="button" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold text-stone-700">이전</button>
           <button id="probCounterBtn" type="button" class="px-2.5 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 border border-forest-200 text-xs font-extrabold text-forest-900 transition" title="문항 번호로 바로 이동"><span id="probCounterLabel">1 / 1</span> ▾</button>
           <button id="nextProbBtn" type="button" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold text-stone-700">다음</button>
-          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200 shrink-0">추리논증 v16.0</span>
+          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200 shrink-0">추리논증 v17.0</span>
           <span id="headerProbTitle" class="hidden sm:inline text-xs font-bold text-stone-500 truncate max-w-xs ml-1">로직 아레나 데모</span>
           <button id="toggleConceptBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-forest-50 border border-forest-200 text-forest-800 text-[11px] font-bold">원리</button>
         </div>
@@ -355,6 +356,17 @@
           <div class="flex-1 overflow-y-auto smooth-scroll p-4 sm:p-6 pb-24">
             <div class="max-w-5xl mx-auto space-y-5">
               <div id="verifyContent" class="space-y-4"></div>
+              <!-- Feature 1: Reverse Trap OX Drill -->
+              <div id="reverseDrillBox" class="rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-50/80 to-white p-5 space-y-3 shadow-2xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 class="text-sm font-extrabold text-amber-950">⚡ 10초 역방향 함정 OX 퀴즈 (Active Generation)</h3>
+                    <p class="text-[11px] text-amber-900/75 mt-0.5">방금 분석한 논리 구조를 그대로 두고 함정 1개만 바꾼 즉석 변형 OX로 논리 회로를 재검증합니다.</p>
+                  </div>
+                  <button id="genReverseDrillBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-xs transition">⚡ 변형 OX 생성</button>
+                </div>
+                <div id="reverseDrillContent"></div>
+              </div>
               <div id="explainContent" class="space-y-4"></div>
             </div>
           </div>
@@ -395,8 +407,15 @@
             <div id="trapStatsBox" class="space-y-2"></div>
           </div>
 
-          <div class="flex items-center justify-between pt-2">
-            <h2 class="text-base font-extrabold text-forest-950">🔖 저장된 오답 · ★ 패스 문항 아카이브</h2>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-base font-extrabold text-forest-950">🔖 오답 · 에빙하우스 간격 반복 큐</h2>
+              <div class="inline-flex items-center gap-1 bg-white border border-cream-200 rounded-xl p-1 text-[11px]">
+                <button type="button" data-srsfilter="all" class="srs-filter-btn px-2.5 py-1 rounded-lg bg-forest-800 text-white font-extrabold">전체</button>
+                <button type="button" data-srsfilter="due" class="srs-filter-btn px-2.5 py-1 rounded-lg text-stone-600 hover:bg-sage-100 font-bold">🔥 오늘 복습</button>
+                <button type="button" data-srsfilter="master" class="srs-filter-btn px-2.5 py-1 rounded-lg text-stone-600 hover:bg-sage-100 font-bold">✅ 마스터</button>
+              </div>
+            </div>
             <button id="exportWrongBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-forest-800 text-white text-xs font-extrabold">⬇️ 백업 JSON</button>
           </div>
           <div id="wrongList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
@@ -643,6 +662,7 @@
       twoChoiceLeft: 0,
       apiKey: localStorage.getItem('churi_gemini_key') || localStorage.getItem('rt_gemini_key') || '',
       apiModel: (['', 'gemini-2.0-flash', 'gemini-2.5-pro'].includes(localStorage.getItem('churi_gemini_model') || '') ? 'auto' : localStorage.getItem('churi_gemini_model')),
+      srsFilter: 'all',
       surfaces: {},
       state: null
     };
@@ -1259,8 +1279,98 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
       }
     }
 
-    function renderTraceAndExplain() {
+    /* ==================== FEATURE 1: REVERSE TRAP OX DRILL ==================== */
+    async function generateReverseDrill() {
+      if (!app.apiKey) {
+        toast('⚙️ 설정에서 Gemini API 키를 먼저 등록해 주세요.', 'warn');
+        $('settingsModal').classList.remove('hidden');
+        return;
+      }
+      const btn = $('genReverseDrillBtn');
+      btn.disabled = true; btn.textContent = '⏳ 함정 생성 중...';
+      try {
+        const p = curProblem();
+        const trap = app.state?.aiVerify?.trapPattern || '필요·충분조건 혼동 또는 양화사/조건 변형';
+        const prompt = `당신은 LEET 추리논증 출제위원입니다.
+아래 문제의 핵심 논리 구조를 그대로 유지하되, 학생이 걸린 착각 패턴("${trap}")을 정확히 겨냥하는 **단일 OX 진술 1개**를 새로 만드세요.
+- 진술은 1~2문장으로 명확하게 작성하고, 참(true) 또는 거짓(false)이 지문에서 100% 논리적으로 확정되어야 합니다.
+- 반드시 순수 JSON 객체 하나만 출력하세요.
+
+[원문 문제]
+발문: ${p.stem}
+제시문: ${p.passage}
+${p.bogi ? '<보기>
+' + p.bogi : ''}
+
+[출력 JSON 스키마]
+{
+  "trapType": "겨냥한 논리 함정 유형 (예: 필요·충분 역전, 대우 오용, 양화사 범위 확대 등)",
+  "statement": "새로 만든 OX 판단 진술 (1~2문장)",
+  "isTrue": false,
+  "explanation": "지문 근거를 바탕으로 왜 O/X인지 1~2문장 핵심 해설"
+}`;
+        const candidates = await getCandidateModels();
+        let data = null, lastErr = '';
+        for (const model of candidates) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(app.apiKey.trim())}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.35, maxOutputTokens: 1024, responseMimeType: 'application/json' }
+            })
+          });
+          if (res.ok) { data = await res.json(); break; }
+          lastErr = `HTTP ${res.status} (${model})`;
+          if (res.status === 400 || res.status === 401 || res.status === 403) break;
+        }
+        if (!data) throw new Error(lastErr || 'API 응답 없음');
+        const txt = data?.candidates?.[0]?.content?.parts?.map(x => x.text || '').join('') || '';
+        const cleaned = txt.trim().replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
+        const sIdx = cleaned.indexOf('{'), eIdx = cleaned.lastIndexOf('}');
+        if (sIdx === -1 || eIdx === -1) throw new Error('JSON 파싱 실패');
+        const obj = JSON.parse(cleaned.slice(sIdx, eIdx + 1));
+        app.state.reverseDrill = { ...obj, userAns: null };
+        saveProbState();
+        renderReverseDrill();
+        toast('⚡ 10초 변형 OX 퀴즈가 생성되었습니다!');
+      } catch (err) {
+        toast('변형 OX 생성 오류: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = '🔄 새 변형 OX 뽑기';
+      }
+    }
+
+    function renderReverseDrill() {
+      const box = $('reverseDrillContent');
+      const d = app.state?.reverseDrill;
+      if (!d) {
+        box.innerHTML = '<p class="text-xs text-stone-500">우측 <b>[⚡ 변형 OX 생성]</b> 버튼을 누르면 이 문제의 논리 함정을 찌르는 즉석 OX 1문제가 출제됩니다.</p>';
+        $('genReverseDrillBtn').textContent = '⚡ 변형 OX 생성';
+        return;
+      }
+      $('genReverseDrillBtn').textContent = '🔄 새 변형 OX 뽑기';
+      const answered = d.userAns !== null && d.userAns !== undefined;
+      const isCorrect = answered && (d.userAns === Boolean(d.isTrue));
+      box.innerHTML = `
+        <div class="rounded-2xl bg-white border border-amber-200 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">🎯 겨냥 함정: ${esc(d.trapType || '논리 변형')}</span>
+            ${answered ? `<span class="text-xs font-extrabold ${isCorrect ? 'text-forest-700' : 'text-rose-700'}">${isCorrect ? '✅ 완벽 교정!' : '❌ 함정에 다시 걸림!'} (정답: ${d.isTrue ? 'O' : 'X'})</span>` : ''}
+          </div>
+          <p class="text-sm font-extrabold text-stone-900 leading-relaxed">"${esc(d.statement || '')}"</p>
+          <div class="flex items-center gap-2">
+            <button type="button" data-ox="true" class="ox-ans-btn flex-1 py-2 rounded-xl border text-xs font-extrabold transition ${answered && d.userAns === true ? (isCorrect ? 'bg-forest-700 text-white border-forest-800' : 'bg-rose-600 text-white border-rose-700') : 'bg-forest-50 hover:bg-forest-100 text-forest-900 border-forest-200'}">⭕ 맞다 (O)</button>
+            <button type="button" data-ox="false" class="ox-ans-btn flex-1 py-2 rounded-xl border text-xs font-extrabold transition ${answered && d.userAns === false ? (isCorrect ? 'bg-forest-700 text-white border-forest-800' : 'bg-rose-600 text-white border-rose-700') : 'bg-rose-50 hover:bg-rose-100 text-rose-900 border-rose-200'}">❌ 틀렸다 (X)</button>
+          </div>
+          ${answered ? `<div class="rounded-xl bg-cream-50 border border-cream-200 p-3 text-xs text-stone-700 leading-relaxed"><b>💡 해설:</b> ${esc(d.explanation || '')}</div>` : ''}
+        </div>`;
+    }
+
+        function renderTraceAndExplain() {
       renderTraceRef();
+      renderReverseDrill();
       const vBox = $('verifyContent'), eBox = $('explainContent');
       const p = curProblem(), v = app.state?.aiVerify;
       if (!v) {
@@ -1328,12 +1438,29 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
     function getWrongList() {
       try { return JSON.parse(localStorage.getItem('churi_wrong_list') || '[]'); } catch (e) { return []; }
     }
+    const DAY_MS = 86400000;
+    const SRS_INTERVALS = [1, 3, 7]; // 1일 -> 3일 -> 7일 -> 마스터(level 3)
+
+    function updateSrsBadge() {
+      const now = Date.now();
+      const due = getWrongList().filter(w => (w.srsLevel || 0) < 3 && (w.nextReviewAt || 0) <= now).length;
+      const b = $('srsDueBadge');
+      if (due > 0) { b.textContent = due > 99 ? '99+' : String(due); b.classList.remove('hidden'); }
+      else b.classList.add('hidden');
+    }
+
     function addWrongCurrent(tag) {
       const ch = curChapter(), p = curProblem();
       const list = getWrongList().filter(x => x.id !== p.id);
+      const isHyper = app.state?.confidence === 'high' && p.answer && app.state?.picked && app.state.picked !== p.answer;
+      const now = Date.now();
       list.unshift({
         id: p.id, tag: tag || '오답', book: app.bookTitle, chap: ch.title, num: p.num,
         stem: p.stem, answer: p.answer,
+        isHyper: Boolean(isHyper),
+        savedAt: now,
+        srsLevel: 0,
+        nextReviewAt: now + (isHyper ? 0 : DAY_MS), // 고확신 오답은 즉시 복습 큐 노출, 일반 오답은 1일 후
         note: [app.state.whyPicked && ('선택: ' + app.state.whyPicked), app.state.whyRejected && ('배제: ' + app.state.whyRejected)].filter(Boolean).join(' / ')
       });
       localStorage.setItem('churi_wrong_list', JSON.stringify(list));
@@ -1377,22 +1504,54 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
 
     function renderWrongList() {
       renderTrapStats();
-      const list = getWrongList();
-      $('wrongList').innerHTML = list.length ? list.map((w, idx) => `
-        <div class="rounded-2xl border border-cream-200 bg-white p-4 text-xs space-y-2 shadow-2xs flex flex-col justify-between">
+      updateSrsBadge();
+      const now = Date.now();
+      const fullList = getWrongList();
+      const filtered = fullList.map((w, idx) => ({ w, idx })).filter(({ w }) => {
+        const lv = w.srsLevel || 0;
+        const isDue = lv < 3 && (w.nextReviewAt || 0) <= now;
+        if (app.srsFilter === 'due') return isDue;
+        if (app.srsFilter === 'master') return lv >= 3;
+        return true;
+      });
+
+      document.querySelectorAll('.srs-filter-btn').forEach(b => {
+        const on = b.dataset.srsfilter === app.srsFilter;
+        b.className = 'srs-filter-btn px-2.5 py-1 rounded-lg transition ' +
+          (on ? 'bg-forest-800 text-white font-extrabold' : 'text-stone-600 hover:bg-sage-100 font-bold');
+      });
+
+      $('wrongList').innerHTML = filtered.length ? filtered.map(({ w, idx }) => {
+        const lv = w.srsLevel || 0;
+        const nextAt = w.nextReviewAt || now;
+        const isDue = lv < 3 && nextAt <= now;
+        const daysLeft = Math.max(1, Math.ceil((nextAt - now) / DAY_MS));
+        const stageLbl = lv >= 3 ? '✅ 마스터' : lv === 0 ? '1일차 복습' : lv === 1 ? '3일차 복습' : '7일차 복습';
+        const srsBadge = lv >= 3
+          ? '<span class="px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 text-[10px] font-extrabold">✅ 마스터</span>'
+          : isDue
+            ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold">🔥 오늘 복습 (${stageLbl})</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-extrabold">⏳ D-${daysLeft} (${stageLbl})</span>`;
+
+        return `<div class="rounded-2xl border ${isDue ? 'border-rose-300 bg-rose-50/20' : 'border-cream-200 bg-white'} p-4 text-xs space-y-2 shadow-2xs flex flex-col justify-between">
           <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="font-extrabold text-forest-900">${w.tag === '패스' ? '★ 패스 · ' : '🔖 오답 · '}${esc(w.chap)} · 문${esc(w.num)}</span>
-              <button type="button" data-delwrong="${idx}" class="text-stone-400 hover:text-rose-600 font-bold">삭제</button>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-forest-900 truncate">${w.isHyper ? '🔥 ' : ''}${w.tag === '패스' ? '★ 패스 · ' : '🔖 오답 · '}${esc(w.chap)} · 문${esc(w.num)}</span>
+              <button type="button" data-delwrong="${idx}" class="text-stone-400 hover:text-rose-600 font-bold shrink-0">삭제</button>
             </div>
+            <div class="flex items-center gap-1.5 flex-wrap">${srsBadge}</div>
             <div class="text-stone-800 font-semibold line-clamp-2">${esc(w.stem)}</div>
             ${w.note ? `<div class="text-stone-500 text-[11px] bg-cream-50 p-2 rounded-lg">${esc(w.note)}</div>` : ''}
           </div>
-          <div class="pt-2 border-t border-cream-100 flex justify-end">
+          <div class="pt-2 border-t border-cream-100 flex items-center justify-between gap-1.5 flex-wrap">
+            <div class="flex items-center gap-1">
+              ${lv < 3 ? `<button type="button" data-srspass="${idx}" class="srs-pass-btn px-2.5 py-1 rounded-lg bg-forest-700 hover:bg-forest-800 text-white text-[10.5px] font-extrabold">✅ 복습완료</button>` : ''}
+              <button type="button" data-srsreset="${idx}" class="srs-reset-btn px-2 py-1 rounded-lg bg-stone-100 hover:bg-rose-100 text-stone-600 hover:text-rose-800 text-[10.5px] font-bold">🔄 1일차로</button>
+            </div>
             <button type="button" data-gowrong="${esc(w.id)}" data-gowrongbook="${esc(w.book || '')}" class="go-wrong-btn px-3 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 text-forest-900 border border-forest-200 text-[11px] font-extrabold transition">바로 풀기 →</button>
           </div>
-        </div>
-      `).join('') : '<p class="text-xs text-stone-400 text-center py-8 col-span-2">저장된 오답·패스 문항이 없습니다.</p>';
+        </div>`;
+      }).join('') : '<p class="text-xs text-stone-400 text-center py-8 col-span-2">해당 조건의 오답·복습 문항이 없습니다.</p>';
     }
 
     /* ==================== LIBRARY & 2-COLUMN PDF TO JSON CONVERTER ==================== */
@@ -1669,7 +1828,7 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
       app.surfaces.problem = createInkSurface('penCanvas', 'penLiveCanvas', 'problemPaper', () => app.state.penStrokes, () => app.penOn, () => ({ tool: app.penEraser ? 'eraser' : 'pen', color: app.penColor, size: 2.2 }));
       app.surfaces.note = createInkSurface('noteCanvas', 'noteLiveCanvas', 'noteCanvasWrap', () => app.state.noteStrokes, () => true, () => ({ tool: 'pen', color: app.noteColor, size: 2.0 }));
 
-      renderProblem(); updatePenUI();
+      renderProblem(); updatePenUI(); updateSrsBadge();
 
       document.querySelectorAll('.rail-btn').forEach(b => b.onclick = () => switchStage(b.dataset.stage));
       $('toggleScratchDrawerBtn').onclick = () => {
@@ -1678,6 +1837,7 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
       };
       $('closeScratchBtn').onclick = () => $('scratchDrawer').classList.add('hidden');
 
+      $('genReverseDrillBtn').onclick = generateReverseDrill;
       $('traceBackBtn').onclick = () => switchStage('stageArena');
       $('traceToggleSplitBtn').onclick = () => { renderTraceRef(); $('traceRefPane').classList.toggle('hidden'); };
       $('closeTraceRefBtn').onclick = () => $('traceRefPane').classList.add('hidden');
@@ -1806,6 +1966,38 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
             }
           }
           if (!found) toast(`현재 열려 있지 않은 교재(${goW.dataset.gowrongbook || '다른 파일'})의 문항입니다. 해당 교재를 먼저 열어주세요.`, 'warn');
+          return;
+        }
+        const oxBtn = e.target.closest('.ox-ans-btn');
+        if (oxBtn && app.state?.reverseDrill) {
+          app.state.reverseDrill.userAns = (oxBtn.dataset.ox === 'true');
+          saveProbState(); renderReverseDrill(); return;
+        }
+        const srsFilt = e.target.closest('.srs-filter-btn');
+        if (srsFilt) { app.srsFilter = srsFilt.dataset.srsfilter; renderWrongList(); return; }
+        const srsPass = e.target.closest('.srs-pass-btn');
+        if (srsPass) {
+          const list = getWrongList(), idx = Number(srsPass.dataset.srspass);
+          if (list[idx]) {
+            const nextLv = (list[idx].srsLevel || 0) + 1;
+            list[idx].srsLevel = nextLv;
+            list[idx].nextReviewAt = nextLv >= 3 ? 0 : (Date.now() + (SRS_INTERVALS[nextLv] || 7) * DAY_MS);
+            localStorage.setItem('churi_wrong_list', JSON.stringify(list));
+            renderWrongList();
+            toast(nextLv >= 3 ? '🎉 이 문항을 완벽 마스터했습니다!' : `✅ 복습 완료! 다음 복습은 ${SRS_INTERVALS[nextLv]}일 뒤입니다.`);
+          }
+          return;
+        }
+        const srsReset = e.target.closest('.srs-reset-btn');
+        if (srsReset) {
+          const list = getWrongList(), idx = Number(srsReset.dataset.srsreset);
+          if (list[idx]) {
+            list[idx].srsLevel = 0;
+            list[idx].nextReviewAt = Date.now() + DAY_MS;
+            localStorage.setItem('churi_wrong_list', JSON.stringify(list));
+            renderWrongList();
+            toast('🔄 1일차 복습 주기로 초기화되었습니다.');
+          }
           return;
         }
         const delW = e.target.closest('[data-delwrong]');
