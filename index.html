@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET 추리논증 · 로직 &amp; 사고추적 아틀리에 v2.0</title>
+  <title>LEET 추리논증 · 파스텔 로직 카드 스튜디오 v3.0</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -15,16 +15,15 @@
             sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'Apple SD Gothic Neo', 'Noto Sans KR', 'sans-serif']
           },
           colors: {
-            navy: {
-              50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 500: '#6366f1',
-              600: '#4f46e5', 700: '#4338ca', 800: '#3730a3', 900: '#312e81', 950: '#1e1b4b'
+            blush: {
+              50: '#fff5f7', 100: '#ffe4ec', 200: '#fecdd9', 300: '#fda4bc',
+              400: '#fb7197', 500: '#f43f76', 600: '#e11d60'
             },
-            gold: {
-              50: '#fffbeb', 100: '#fef3c7', 200: '#fde68a', 400: '#fbbf24',
-              500: '#f59e0b', 600: '#d97706', 700: '#b45309'
+            lilac: {
+              50: '#faf5ff', 100: '#f3e8ff', 200: '#e9d5ff', 500: '#a855f7', 600: '#9333ea'
             },
-            paper: {
-              50: '#faf9f5', 100: '#f4f1ea', 200: '#e7e2d7'
+            peach: {
+              50: '#fff7ed', 100: '#ffedd5', 200: '#fed7aa', 500: '#f97316'
             }
           }
         }
@@ -36,7 +35,8 @@
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
-      background-color: #f4f1ea; color: #1c1917;
+      background: linear-gradient(135deg, #fff5f7 0%, #fdf2f8 50%, #faf5ff 100%);
+      color: #33272a;
       overflow: hidden; overscroll-behavior: none;
     }
     @media (pointer: coarse) {
@@ -47,20 +47,18 @@
     .smooth-scroll { -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; touch-action: pan-y; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #d6d3cd; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: #fbcfe8; border-radius: 9999px; }
 
-    /* Logic Highlight Marks (Indigo / Amber / Coral) */
+    /* Pastel Highlight Marks */
     .ch-mark {
-      border-radius: 4px; padding: 1px 2px; cursor: pointer;
+      border-radius: 6px; padding: 1px 3px; cursor: pointer;
       -webkit-box-decoration-break: clone; box-decoration-break: clone;
-      transition: opacity 0.15s ease, box-shadow 0.15s ease;
     }
-    .ch-mark:hover { box-shadow: 0 0 0 2px rgba(67, 56, 202, 0.25); }
-    .ch-mark-claim { background-color: #ede9fe; border-bottom: 2px solid #6d28d9; color: #3b0764; font-weight: 600; }
-    .ch-mark-premise { background-color: #fef3c7; border-bottom: 2px solid #d97706; color: #78350f; font-weight: 600; }
-    .ch-mark-cond { background-color: #ffe4e6; border-bottom: 2px solid #e11d48; color: #881337; font-weight: 600; }
+    .ch-mark-claim { background-color: #fce7f3; border-bottom: 2px solid #ec4899; color: #831843; font-weight: 600; }
+    .ch-mark-premise { background-color: #f3e8ff; border-bottom: 2px solid #a855f7; color: #581c87; font-weight: 600; }
+    .ch-mark-cond { background-color: #ffedd5; border-bottom: 2px solid #f97316; color: #9a3412; font-weight: 600; }
 
-    /* Dual-Layer Ink Canvases — ALWAYS above problem & choices when pen is active */
+    /* Dual-Layer Ink Canvases */
     .ink-base-canvas, .ink-live-canvas {
       position: absolute; inset: 0; width: 100%; height: 100%;
       pointer-events: none; touch-action: auto;
@@ -73,304 +71,300 @@
 
     #noteCanvasWrap {
       position: relative;
-      background-color: #fffefb;
-      background-image: linear-gradient(to right, rgba(214,211,205,0.35) 1px, transparent 1px),
-                        linear-gradient(to bottom, rgba(214,211,205,0.35) 1px, transparent 1px);
-      background-size: 20px 20px;
+      background-color: #ffffff;
+      background-image: radial-gradient(#f9a8d4 1px, transparent 1px);
+      background-size: 18px 18px;
       -webkit-user-select: none; user-select: none;
       touch-action: none !important;
     }
     .api-mask { -webkit-text-security: disc; text-security: disc; }
+    .pastel-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid #fce7f3;
+      box-shadow: 0 8px 24px -8px rgba(244, 63, 118, 0.10);
+    }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}</script>
 </head>
-<body class="bg-paper-100 text-stone-900">
+<body>
 
   <!-- ==================== 1. AUTH GATE ==================== -->
-  <div id="authGate" class="fixed inset-0 z-[100] flex items-center justify-center bg-gradient-to-br from-navy-950 via-navy-900 to-stone-900 p-4">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-gold-400/20">
-      <div class="bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 px-7 py-6 text-white relative">
-        <div class="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-gold-400 via-gold-500 to-indigo-400"></div>
+  <div id="authGate" class="fixed inset-0 z-[100] flex items-center justify-center bg-gradient-to-br from-blush-100 via-pink-50 to-lilac-100 p-4">
+    <div class="w-full max-w-md bg-white/95 rounded-[2rem] shadow-2xl overflow-hidden border-2 border-pink-200">
+      <div class="bg-gradient-to-r from-pink-400 via-rose-400 to-purple-400 px-7 py-6 text-white">
         <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-gold-500/20 border border-gold-400/50 text-gold-300 flex items-center justify-center font-extrabold text-lg tracking-tight">LOGIC</div>
+          <div class="w-12 h-12 rounded-2xl bg-white/25 border border-white/40 flex items-center justify-center font-extrabold text-xl">🌸</div>
           <div>
-            <h1 class="text-lg font-extrabold tracking-tight">LEET 추리논증 아틀리에</h1>
-            <p class="text-xs text-indigo-200/90 mt-0.5">선지 필기 · 정오 판단 · AI 사고추적 v2.0</p>
+            <h1 class="text-lg font-extrabold tracking-tight">LEET 추리논증 로직 카드</h1>
+            <p class="text-xs text-pink-50 mt-0.5">2지선다 30초 룰 · 40초 패스 · AI 사고추적 v3.0</p>
           </div>
         </div>
       </div>
       <form id="loginForm" class="p-7 space-y-4">
         <div>
-          <label for="loginId" class="block text-xs font-bold text-stone-600 mb-1.5">아이디</label>
+          <label for="loginId" class="block text-xs font-bold text-slate-600 mb-1.5">아이디</label>
           <input id="loginId" type="text" autocomplete="username" required placeholder="아이디를 입력하세요"
-            class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-700" />
+            class="w-full px-4 py-3 rounded-2xl border border-pink-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" />
         </div>
         <div>
-          <label for="loginPw" class="block text-xs font-bold text-stone-600 mb-1.5">비밀번호</label>
+          <label for="loginPw" class="block text-xs font-bold text-slate-600 mb-1.5">비밀번호</label>
           <input id="loginPw" type="password" autocomplete="current-password" required placeholder="비밀번호를 입력하세요"
-            class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-700" />
+            class="w-full px-4 py-3 rounded-2xl border border-pink-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" />
         </div>
-        <label class="inline-flex items-center gap-2 text-xs text-stone-600 cursor-pointer">
-          <input id="loginRemember" type="checkbox" checked class="rounded border-stone-300 text-navy-700" />
+        <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+          <input id="loginRemember" type="checkbox" checked class="rounded border-pink-300 text-pink-500" />
           <span>자동 로그인 유지</span>
         </label>
-        <p id="loginError" class="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5 hidden"></p>
-        <button type="submit" class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-300 font-extrabold text-sm shadow-lg transition">
-          아틀리에 입장하기
+        <p id="loginError" class="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-2xl px-3.5 py-2.5 hidden"></p>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white font-extrabold text-sm shadow-lg transition">
+          로그인하기
         </button>
-        <p class="text-[11px] text-center text-stone-400 pt-1">Designed &amp; Developed by Choi Jeehyun (최지현)</p>
+        <p class="text-[11px] text-center text-slate-400 pt-1">Designed &amp; Developed by Choi Jeehyun (최지현)</p>
       </form>
     </div>
   </div>
 
-  <!-- ==================== 2. MAIN APP SHELL ==================== -->
-  <div id="appShell" class="hidden fixed inset-0 flex flex-col overflow-hidden">
+  <!-- ==================== 2. MAIN APP SHELL (FLOATING PASTEL CARD-DECK LAYOUT) ==================== -->
+  <div id="appShell" class="hidden fixed inset-0 flex flex-col overflow-hidden p-2 sm:p-3 gap-2.5">
 
-    <!-- Top Header (Midnight Indigo Signature Bar) -->
-    <header class="shrink-0 bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 text-white px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 z-30 shadow-md border-b border-gold-500/40">
+    <!-- Floating Pill Top Bar -->
+    <header class="shrink-0 pastel-card rounded-3xl px-3.5 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 z-30">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-gold-500/20 border border-gold-400/50 text-gold-300 font-extrabold text-xs flex items-center justify-center shrink-0">추리</div>
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-pink-400 to-purple-400 text-white font-extrabold text-base flex items-center justify-center shrink-0 shadow-sm">🌸</div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span class="font-extrabold text-sm tracking-tight text-white">추리논증 아틀리에</span>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-gold-500/20 text-gold-300 border border-gold-400/30">v2.0</span>
-            <span id="saveIndicator" class="text-[10.5px] font-semibold text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded-full">자동저장됨</span>
+            <span class="font-extrabold text-sm text-pink-950">추리논증 로직 카드</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-pink-700">v3.0 Pastel</span>
+            <span id="saveIndicator" class="text-[10.5px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">저장됨</span>
           </div>
-          <p id="headerProbTitle" class="text-[11px] text-indigo-200/90 truncate max-w-[220px] sm:max-w-md">데모 문항 · 논리적 타당성</p>
+          <p id="headerProbTitle" class="text-[11px] text-slate-500 truncate max-w-[200px] sm:max-w-md">데모 문항 · 논리적 타당성</p>
         </div>
       </div>
 
+      <!-- Center: Drill Timers (40s Skip + 30s 2-Choice Rule) -->
       <div class="flex items-center gap-1.5 flex-wrap">
-        <!-- Layout Switcher -->
-        <div class="inline-flex bg-white/10 border border-white/15 rounded-xl p-0.5 text-[11px] font-bold">
-          <button type="button" data-layout="split" class="layout-btn px-2 py-1 rounded-lg bg-gold-500 text-navy-950 shadow-xs">분할</button>
-          <button type="button" data-layout="left" class="layout-btn px-2 py-1 rounded-lg text-indigo-100">문제</button>
-          <button type="button" data-layout="right" class="layout-btn px-2 py-1 rounded-lg text-indigo-100">사고추적</button>
-        </div>
-
-        <!-- Timer -->
-        <div class="flex items-center gap-1 bg-white/10 border border-white/15 rounded-xl px-2 py-1 text-xs font-mono font-bold text-gold-200">
+        <div id="mainTimerPill" class="flex items-center gap-1.5 bg-pink-50 border border-pink-200 rounded-full px-3 py-1 text-xs font-mono font-extrabold text-pink-800">
           <span id="timerDisplay">00:00</span>
-          <button id="timerToggleBtn" type="button" class="px-1 text-gold-400 hover:text-white">▶</button>
-          <button id="timerResetBtn" type="button" class="px-1 text-indigo-300 hover:text-white">↺</button>
+          <button id="timerToggleBtn" type="button" class="text-pink-600 hover:text-pink-900">▶</button>
+          <button id="timerResetBtn" type="button" class="text-slate-400 hover:text-slate-700">↺</button>
         </div>
 
-        <button id="openLibraryBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-extrabold transition shadow-xs">
+        <button id="twoChoice30Btn" type="button" class="px-3 py-1 rounded-full bg-purple-100 hover:bg-purple-200 border border-purple-200 text-purple-800 text-xs font-extrabold transition">
+          ⏱️ 2지선다 30초 룰
+        </button>
+
+        <button id="passProbBtn" type="button" class="px-3 py-1 rounded-full bg-amber-100 hover:bg-amber-200 border border-amber-200 text-amber-900 text-xs font-extrabold transition">
+          ★ 과감히 패스
+        </button>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="openLibraryBtn" type="button" class="px-3 py-1.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-400 hover:from-pink-600 hover:to-rose-500 text-white text-xs font-extrabold shadow-xs transition">
           📚 교재·기출·영점
         </button>
-        <button id="openSettingsBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-bold transition inline-flex items-center gap-1">
-          <span>⚙️ 설정</span>
+        <button id="openSettingsBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-white hover:bg-pink-50 border border-pink-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1">
+          <span>⚙️</span>
           <span id="apiReadyDot" class="hidden w-2 h-2 rounded-full bg-emerald-400"></span>
         </button>
-        <button id="logoutBtn" type="button" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-rose-600/80 text-indigo-100 text-[11px] font-bold transition">로그아웃</button>
+        <button id="logoutBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 text-[11px] font-bold">로그아웃</button>
       </div>
     </header>
 
-    <!-- Main Split Layout -->
-    <main class="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0">
+    <!-- 40s / 30s Alert Banner (Dynamic) -->
+    <div id="drillAlertBanner" class="hidden shrink-0 rounded-2xl px-4 py-2 text-xs font-extrabold flex items-center justify-between gap-2 shadow-sm"></div>
 
-      <!-- ==================== LEFT PANE: PROBLEM & CHOICE HANDWRITING ==================== -->
-      <section id="leftPane" class="flex-1 md:w-[55%] flex flex-col border-b md:border-b-0 md:border-r border-paper-200 bg-paper-100 min-h-0 overflow-hidden">
+    <!-- Main 2-Card Floating Workspace -->
+    <main class="flex-1 flex flex-col md:flex-row gap-3 overflow-hidden min-h-0">
 
-        <!-- Left Tool Bar -->
-        <div class="shrink-0 bg-paper-50 border-b border-paper-200 px-3 py-2 space-y-2 z-30">
-          <!-- Row 1: Chapter Nav + Concept Toggle + Zoom -->
+      <!-- ==================== LEFT CARD: PROBLEM & CHOICE ARENA ==================== -->
+      <section id="leftPane" class="flex-1 md:w-[57%] pastel-card rounded-3xl flex flex-col min-h-0 overflow-hidden">
+
+        <!-- Compact Pastel Toolbar -->
+        <div class="shrink-0 bg-white/80 border-b border-pink-100 px-3.5 py-2 space-y-2 z-30">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
-              <button id="prevProbBtn" type="button" class="px-2.5 py-1 rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-xs font-bold text-stone-700">이전</button>
-              <span id="probCounterLabel" class="text-xs font-extrabold text-navy-900 px-1.5">1 / 1</span>
-              <button id="nextProbBtn" type="button" class="px-2.5 py-1 rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-xs font-bold text-stone-700">다음</button>
-              <button id="toggleConceptBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-navy-50 hover:bg-navy-100 border border-navy-200 text-navy-800 text-xs font-bold">📖 원리 보기</button>
+              <button id="prevProbBtn" type="button" class="px-2.5 py-1 rounded-full border border-pink-200 bg-white hover:bg-pink-50 text-xs font-bold text-pink-900">이전</button>
+              <span id="probCounterLabel" class="text-xs font-extrabold text-pink-700 px-1.5">1 / 1</span>
+              <button id="nextProbBtn" type="button" class="px-2.5 py-1 rounded-full border border-pink-200 bg-white hover:bg-pink-50 text-xs font-bold text-pink-900">다음</button>
+              <button id="toggleConceptBtn" type="button" class="hidden px-2.5 py-1 rounded-full bg-lilac-50 hover:bg-lilac-100 border border-lilac-200 text-lilac-600 text-xs font-bold">📖 원리</button>
             </div>
-            <div class="flex items-center gap-1.5">
-              <div class="inline-flex items-center bg-white border border-stone-200 rounded-lg px-1 py-0.5 text-xs font-bold text-stone-700">
-                <button id="zoomOutBtn" type="button" class="px-1.5 hover:text-navy-700">−</button>
-                <span id="zoomLabel" class="px-1 text-[11px] min-w-[38px] text-center">100%</span>
-                <button id="zoomInBtn" type="button" class="px-1.5 hover:text-navy-700">+</button>
+
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button data-hl="claim" type="button" class="hl-btn px-2.5 py-1 rounded-full text-[11px] font-bold border-2 border-pink-500 bg-pink-50 text-pink-800">🩷 결론</button>
+              <button data-hl="premise" type="button" class="hl-btn px-2.5 py-1 rounded-full text-[11px] font-bold border border-purple-200 bg-white text-purple-800">💜 전제</button>
+              <button data-hl="cond" type="button" class="hl-btn px-2.5 py-1 rounded-full text-[11px] font-bold border border-orange-200 bg-white text-orange-800">🧡 조건</button>
+              <div class="inline-flex items-center bg-pink-50/80 border border-pink-100 rounded-full px-1.5 py-0.5 text-xs font-bold text-pink-800">
+                <button id="zoomOutBtn" type="button" class="px-1">−</button>
+                <span id="zoomLabel" class="px-1 text-[10.5px]">100%</span>
+                <button id="zoomInBtn" type="button" class="px-1">+</button>
               </div>
             </div>
           </div>
 
-          <!-- Row 2: Logic Highlighters + Pen Tools -->
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <button data-hl="claim" type="button" class="hl-btn px-2.5 py-1 rounded-lg text-xs font-bold border-2 border-purple-600 bg-purple-50 text-purple-900">🟣 결론·주장</button>
-              <button data-hl="premise" type="button" class="hl-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-stone-200 bg-white text-amber-800">🟡 전제·규칙</button>
-              <button data-hl="cond" type="button" class="hl-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-stone-200 bg-white text-rose-700">🔴 조건·함정</button>
+              <button id="penModeBtn" type="button" class="px-3 py-1 rounded-full border border-pink-300 bg-white text-xs font-extrabold text-pink-800">✒️ 선지·지문 필기 OFF</button>
+              <button data-pencolor="#831843" type="button" class="pen-color-btn w-5 h-5 rounded-full bg-pink-900 ring-2 ring-offset-1 ring-pink-400" title="딥로즈"></button>
+              <button data-pencolor="#ec4899" type="button" class="pen-color-btn w-5 h-5 rounded-full bg-pink-500" title="핑크"></button>
+              <button data-pencolor="#7c3aed" type="button" class="pen-color-btn w-5 h-5 rounded-full bg-violet-600" title="라벤더"></button>
+              <button id="penUndoBtn" type="button" class="px-2 py-0.5 rounded-full border border-pink-200 bg-white text-[11px] font-bold">↩</button>
+              <button id="penEraserBtn" type="button" class="px-2 py-0.5 rounded-full border border-pink-200 bg-white text-[11px] font-bold">🧹</button>
+              <button id="penClearBtn" type="button" class="px-2 py-0.5 rounded-full border border-pink-200 bg-white text-[11px] font-bold">🗑️</button>
             </div>
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <button id="penModeBtn" type="button" class="px-2.5 py-1 rounded-lg border border-stone-300 bg-white text-xs font-bold text-stone-700">✒️ 선지·지문 필기 OFF</button>
-              <button data-pencolor="#1e1b4b" type="button" class="pen-color-btn w-5 h-5 rounded-full bg-navy-950 ring-2 ring-offset-1 ring-gold-500" title="인디고"></button>
-              <button data-pencolor="#b45309" type="button" class="pen-color-btn w-5 h-5 rounded-full bg-gold-700" title="앰버"></button>
-              <button data-pencolor="#e11d48" type="button" class="pen-color-btn w-5 h-5 rounded-full bg-rose-600" title="코랄레드"></button>
-              <button id="penUndoBtn" type="button" class="px-2 py-1 rounded-lg border border-stone-200 bg-white text-[11px] font-bold text-stone-700" title="되돌리기">↩</button>
-              <button id="penEraserBtn" type="button" class="px-2 py-1 rounded-lg border border-stone-200 bg-white text-[11px] font-bold text-stone-600">🧹 지우개</button>
-              <button id="penClearBtn" type="button" class="px-2 py-1 rounded-lg border border-stone-200 bg-white text-[11px] font-bold text-stone-600">🗑️</button>
-              <button id="stylusOnlyBtn" type="button" class="px-2 py-1 rounded-lg bg-navy-800 text-gold-300 text-[11px] font-bold">✏️ 펜전용 ON</button>
-            </div>
+            <button id="stylusOnlyBtn" type="button" class="px-2.5 py-1 rounded-full bg-pink-500 text-white text-[11px] font-bold">✏️ 펜전용 ON</button>
           </div>
         </div>
 
-        <!-- Left Workspace Content -->
-        <div id="leftScrollArea" class="flex-1 relative overflow-y-auto overflow-x-hidden smooth-scroll min-h-0 p-4 sm:p-6 pb-24">
-          <!-- Concept Drawer -->
-          <div id="conceptBox" class="hidden max-w-3xl mx-auto mb-4 bg-navy-50/90 border-2 border-navy-200 rounded-2xl p-5 text-sm leading-relaxed text-stone-800 whitespace-pre-line"></div>
+        <!-- Problem Scroll Area -->
+        <div id="leftScrollArea" class="flex-1 relative overflow-y-auto overflow-x-hidden smooth-scroll min-h-0 p-4 sm:p-5 pb-20">
+          <div id="conceptBox" class="hidden max-w-3xl mx-auto mb-4 bg-lilac-50 border border-lilac-200 rounded-2xl p-4 text-xs sm:text-sm leading-relaxed text-slate-800 whitespace-pre-line"></div>
 
-          <!-- Problem Paper (Top Indigo Accent + Full Ink Overlay over Passage, Bogi AND Choices) -->
-          <div id="problemPaper" class="relative max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-paper-200 border-t-4 border-t-navy-800 p-5 sm:p-7 space-y-4">
+          <div id="problemPaper" class="relative max-w-3xl mx-auto bg-white rounded-3xl border border-pink-100 p-5 sm:p-6 space-y-4 shadow-xs">
             <canvas id="penCanvas" class="ink-base-canvas"></canvas>
             <canvas id="penLiveCanvas" class="ink-live-canvas"></canvas>
 
-            <div class="flex items-center justify-between gap-2 pb-3 border-b border-stone-100 relative z-10">
-              <span id="probMetaBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-navy-50 text-navy-900 border border-navy-200">로직 아틀리에 · 문1</span>
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-pink-100 relative z-10">
+              <span id="probMetaBadge" class="text-[11px] font-extrabold px-3 py-0.5 rounded-full bg-pink-50 text-pink-700 border border-pink-200">로직 카드 · 문1</span>
               <div class="flex items-center gap-2">
-                <span id="penStatusHint" class="hidden text-[11px] font-bold text-gold-700 bg-gold-50 border border-gold-200 px-2 py-0.5 rounded-full">✏️ 필기 중 (선지 위 직접 필기 가능)</span>
-                <button id="clearHighlightsBtn" type="button" class="text-[11px] font-bold text-rose-600 hover:underline">형광펜 전체 해제</button>
+                <span id="penStatusHint" class="hidden text-[11px] font-bold text-pink-700 bg-pink-100 px-2.5 py-0.5 rounded-full">✏️ 선지 위 직접 필기 중</span>
+                <button id="clearHighlightsBtn" type="button" class="text-[11px] font-bold text-rose-500 hover:underline">형광펜 해제</button>
               </div>
             </div>
 
-            <!-- Box 1: 발문 -->
-            <div class="rounded-xl bg-navy-50/50 border border-navy-100 border-l-4 border-l-navy-800 p-3.5 relative z-10">
-              <div class="text-[10.5px] font-extrabold text-navy-700 mb-1">발문</div>
-              <div id="probStem" class="hl-target text-[15.5px] font-extrabold text-stone-900 leading-relaxed select-text" data-sec="stem"></div>
+            <!-- 발문 -->
+            <div class="rounded-2xl bg-gradient-to-r from-pink-50/80 to-lilac-50/80 border border-pink-100 p-3.5 relative z-10">
+              <div id="probStem" class="hl-target text-[15.5px] font-extrabold text-slate-900 leading-relaxed select-text" data-sec="stem"></div>
             </div>
 
-            <!-- Box 2: 제시문 -->
-            <div id="probPassageWrap" class="rounded-xl bg-white border border-stone-200 border-l-4 border-l-gold-500 p-4 relative z-10">
-              <div class="text-[10.5px] font-extrabold text-gold-700 mb-1.5">제시문 · 근거 문장</div>
-              <div id="probPassage" class="hl-target text-[15px] leading-[1.85] text-stone-800 whitespace-pre-line select-text" data-sec="passage"></div>
+            <!-- 제시문 -->
+            <div id="probPassageWrap" class="rounded-2xl bg-white border border-pink-100/80 p-4 relative z-10">
+              <div class="text-[10.5px] font-extrabold text-pink-500 mb-1.5">제시문 · 근거 문장</div>
+              <div id="probPassage" class="hl-target text-[15px] leading-[1.85] text-slate-800 whitespace-pre-line select-text" data-sec="passage"></div>
             </div>
 
-            <!-- Box 3: <보기> / 판단 대상 선지 -->
-            <div id="probBogiWrap" class="hidden rounded-xl bg-gold-50/70 border border-gold-200 border-l-4 border-l-gold-600 p-4 relative z-10">
-              <div class="text-[10.5px] font-extrabold text-gold-700 mb-1.5">&lt;보기&gt; / 판단 대상</div>
-              <div id="probBogi" class="hl-target text-[14.5px] leading-[1.8] text-stone-800 whitespace-pre-line select-text" data-sec="bogi"></div>
+            <!-- <보기> -->
+            <div id="probBogiWrap" class="hidden rounded-2xl bg-peach-50/70 border border-peach-200 p-4 relative z-10">
+              <div class="text-[10.5px] font-extrabold text-orange-700 mb-1.5">&lt;보기&gt; / 판단 대상</div>
+              <div id="probBogi" class="hl-target text-[14.5px] leading-[1.8] text-slate-800 whitespace-pre-line select-text" data-sec="bogi"></div>
             </div>
 
-            <!-- Box 4: 선지 (z-10 so penCanvas z-25 sits cleanly ABOVE when pen is ON!) -->
+            <!-- 선지 -->
             <div id="probChoicesWrap" class="space-y-2 pt-1 relative z-10">
-              <div class="text-[11px] font-extrabold text-stone-500">선지 선택 (필기 OFF 시 클릭하여 답안 체크 · 필기 ON 시 선지 위 직접 O/X 필기)</div>
+              <div class="text-[11px] font-extrabold text-pink-700">선지 선택 (필기 OFF 시 클릭 · 필기 ON 시 선지 위 직접 O/X 필기)</div>
               <div id="probChoicesList" class="space-y-2"></div>
-            </div>
-
-            <div class="pt-3 border-t border-stone-100 text-[11px] text-stone-400 relative z-10">
-              💡 <b>[✒️ 선지·지문 필기 ON]</b>을 켜면 제시문·&lt;보기&gt;·①~⑤ 선지 위에 애플펜슬로 바로 O/X와 기호를 그릴 수 있습니다. 답안 체크나 형광펜 드래그 시에는 OFF로 전환하세요.
             </div>
           </div>
 
-          <!-- Floating Highlight Confirm Bar -->
-          <div id="floatingHlBar" class="hidden sticky bottom-3 z-40 max-w-md mx-auto mt-3 bg-navy-950/95 text-white rounded-2xl shadow-xl px-3 py-2 flex items-center justify-center gap-1.5 border border-gold-400/30">
-            <span class="text-[11px] font-bold text-indigo-200 mr-1">논리 표시:</span>
-            <button type="button" data-floathl="claim" class="float-hl-btn px-2 py-1 rounded-lg bg-purple-600 text-white text-[11px] font-bold">🟣 결론</button>
-            <button type="button" data-floathl="premise" class="float-hl-btn px-2 py-1 rounded-lg bg-gold-600 text-white text-[11px] font-bold">🟡 전제</button>
-            <button type="button" data-floathl="cond" class="float-hl-btn px-2 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold">🔴 조건</button>
+          <!-- Floating Highlight Bar -->
+          <div id="floatingHlBar" class="hidden sticky bottom-3 z-40 max-w-sm mx-auto mt-3 bg-pink-950/90 text-white rounded-full shadow-xl px-4 py-2 flex items-center justify-center gap-1.5">
+            <span class="text-[11px] font-bold text-pink-200 mr-1">표시:</span>
+            <button type="button" data-floathl="claim" class="float-hl-btn px-2.5 py-1 rounded-full bg-pink-500 text-white text-[11px] font-bold">🩷 결론</button>
+            <button type="button" data-floathl="premise" class="float-hl-btn px-2.5 py-1 rounded-full bg-purple-500 text-white text-[11px] font-bold">💜 전제</button>
+            <button type="button" data-floathl="cond" class="float-hl-btn px-2.5 py-1 rounded-full bg-orange-500 text-white text-[11px] font-bold">🧡 조건</button>
           </div>
         </div>
       </section>
 
-      <!-- ==================== RIGHT PANE: 4-TAB LOGIC & THOUGHT TRACKING ==================== -->
-      <section id="rightPane" class="h-[50%] md:h-auto md:w-[45%] flex flex-col bg-white min-h-0 overflow-hidden">
+      <!-- ==================== RIGHT CARD: 2-CHOICE TRACKER & AI STUDIO ==================== -->
+      <section id="rightPane" class="h-[48%] md:h-auto md:w-[43%] pastel-card rounded-3xl flex flex-col min-h-0 overflow-hidden">
 
-        <!-- Right 4 Tabs + Action Bar -->
-        <div class="shrink-0 border-b border-paper-200 bg-paper-50 px-3 pt-2.5 pb-2 space-y-2">
-          <div class="grid grid-cols-4 gap-1 bg-paper-200/70 p-1 rounded-xl">
-            <button data-righttab="tab1Solve" type="button" class="right-tab-btn py-1.5 px-1 rounded-lg text-[11px] font-extrabold bg-navy-900 text-gold-300">① 표시·기호</button>
-            <button data-righttab="tab2Verify" type="button" class="right-tab-btn py-1.5 px-1 rounded-lg text-[11px] font-bold text-stone-600">② AI 사고추적</button>
-            <button data-righttab="tab3Explain" type="button" class="right-tab-btn py-1.5 px-1 rounded-lg text-[11px] font-bold text-stone-600">③ 선지·해설</button>
-            <button data-righttab="tab4Wrong" type="button" class="right-tab-btn py-1.5 px-1 rounded-lg text-[11px] font-bold text-stone-600">④ 오답노트</button>
+        <!-- Right 3 Pill Tabs + Action Bar -->
+        <div class="shrink-0 border-b border-pink-100 bg-white/80 px-3.5 pt-2.5 pb-2 space-y-2">
+          <div class="grid grid-cols-3 gap-1.5 bg-pink-50/90 p-1 rounded-2xl">
+            <button data-righttab="tab1Solve" type="button" class="right-tab-btn py-1.5 px-1 rounded-xl text-[11px] font-extrabold bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-xs">① 2지선다·기호</button>
+            <button data-righttab="tab2Verify" type="button" class="right-tab-btn py-1.5 px-1 rounded-xl text-[11px] font-bold text-slate-600">② AI 사고추적</button>
+            <button data-righttab="tab3Explain" type="button" class="right-tab-btn py-1.5 px-1 rounded-xl text-[11px] font-bold text-slate-600">③ 정오표·오답</button>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-1.5">
             <div class="flex items-center gap-1.5">
-              <button id="checkAnswerBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold">✅ 채점</button>
-              <button id="copyPromptBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-stone-300 text-stone-700 text-xs font-bold">📋 프롬프트</button>
-              <button id="openPasteJsonBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-stone-300 text-stone-700 text-xs font-bold">📥 JSON</button>
+              <button id="checkAnswerBtn" type="button" class="px-3 py-1.5 rounded-full bg-pink-100 hover:bg-pink-200 text-pink-900 text-xs font-extrabold">✅ 채점</button>
+              <button id="copyPromptBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-white border border-pink-200 text-slate-700 text-xs font-bold">📋 복사</button>
+              <button id="openPasteJsonBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-white border border-pink-200 text-slate-700 text-xs font-bold">📥 JSON</button>
             </div>
-            <button id="submitAiBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-gold-600 to-amber-600 hover:from-gold-700 hover:to-amber-700 text-white text-xs font-extrabold shadow-sm">
-              ⚡ AI 사고추적 · 정오판단
+            <button id="submitAiBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-purple-500 hover:opacity-95 text-white text-xs font-extrabold shadow-sm">
+              ✨ AI 사고추적 · 착각분석
             </button>
           </div>
         </div>
 
-        <!-- Right Panels -->
-        <div id="rightScrollArea" class="flex-1 overflow-y-auto overflow-x-hidden smooth-scroll p-3.5 sm:p-4 pb-28 space-y-4 min-h-0">
+        <!-- Right Scroll Area -->
+        <div id="rightScrollArea" class="flex-1 overflow-y-auto overflow-x-hidden smooth-scroll p-3.5 sm:p-4 pb-24 space-y-3.5 min-h-0">
 
-          <!-- TAB 1: 표시·기호화 -->
+          <!-- TAB 1: 2지선다 1줄 추적 + 기호화 패드 -->
           <div id="tab1Solve" class="right-tab-panel space-y-3.5">
             <div id="gradeBanner" class="hidden rounded-2xl p-3.5 text-xs font-bold border"></div>
 
-            <!-- 1. Extracted Evidence -->
-            <div class="rounded-2xl border border-paper-200 bg-paper-50 p-3.5 space-y-2 text-xs">
-              <div class="font-extrabold text-navy-950">1. 내가 추출한 논리 근거</div>
-              <div class="bg-white rounded-xl p-2.5 border border-purple-100">
-                <div class="font-bold text-purple-800 mb-1">🟣 결론 · 주장</div>
-                <div id="extClaim" class="flex flex-wrap gap-1 text-stone-400">문제에서 드래그해 표시하면 여기에 모입니다.</div>
+            <!-- 2지선다 오답 근거 1줄 추적기 -->
+            <div class="rounded-2xl border border-pink-200 bg-gradient-to-br from-pink-50/70 to-lilac-50/70 p-3.5 space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-pink-950">⚖️ 2지선다 1줄 근거 추적 (오답 패턴 교정)</span>
+                <span class="text-[10px] font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">AI 자동 분석</span>
               </div>
-              <div class="bg-white rounded-xl p-2.5 border border-gold-200">
-                <div class="font-bold text-gold-700 mb-1">🟡 전제 · 규칙</div>
-                <div id="extPremise" class="flex flex-wrap gap-1 text-stone-400">문제에서 드래그해 표시하면 여기에 모입니다.</div>
-              </div>
-              <div class="bg-white rounded-xl p-2.5 border border-rose-100">
-                <div class="font-bold text-rose-700 mb-1">🔴 조건 · 단서 · 함정</div>
-                <div id="extCond" class="flex flex-wrap gap-1 text-stone-400">문제에서 드래그해 표시하면 여기에 모입니다.</div>
-              </div>
+              <input id="whyPickedInput" type="text" placeholder="① 내가 고른 선지를 왜 맞다고 생각했나? (딱 1줄)"
+                class="w-full rounded-xl border border-pink-200 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              <input id="whyRejectedInput" type="text" placeholder="② 헷갈린(또는 정답) 선지를 왜 지웠나? (딱 1줄)"
+                class="w-full rounded-xl border border-purple-200 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-purple-400" />
             </div>
 
-            <!-- 2. Apple Pencil Logic Scratchpad -->
-            <div class="rounded-2xl border border-paper-200 bg-paper-50 p-3.5 space-y-2">
+            <!-- 기호화 손글씨 패드 -->
+            <div class="rounded-2xl border border-pink-100 bg-white p-3.5 space-y-2">
               <div class="flex items-center justify-between gap-2 flex-wrap">
-                <span class="text-xs font-extrabold text-navy-950">2. ✍️ 기호화 · 논리 도식 패드 (AI가 인식)</span>
+                <span class="text-xs font-extrabold text-slate-800">✍️ 기호화 · 조건 도식 패드</span>
                 <div class="flex items-center gap-1">
-                  <button data-notecolor="#1e1b4b" type="button" class="note-color-btn px-2 py-0.5 rounded text-[11px] font-bold bg-navy-950 text-gold-300">인디고</button>
-                  <button data-notecolor="#b45309" type="button" class="note-color-btn px-2 py-0.5 rounded text-[11px] font-bold bg-white border border-stone-200 text-gold-700">앰버</button>
-                  <button data-notecolor="#e11d48" type="button" class="note-color-btn px-2 py-0.5 rounded text-[11px] font-bold bg-white border border-stone-200 text-rose-700">코랄</button>
-                  <button id="noteUndoBtn" type="button" class="px-2 py-0.5 rounded text-[11px] font-bold bg-white border border-stone-200">↩</button>
-                  <button id="noteClearBtn" type="button" class="px-2 py-0.5 rounded text-[11px] font-bold bg-white border border-stone-200 text-rose-600">지우기</button>
+                  <button data-notecolor="#831843" type="button" class="note-color-btn px-2 py-0.5 rounded-full text-[11px] font-bold bg-pink-900 text-white">로즈</button>
+                  <button data-notecolor="#ec4899" type="button" class="note-color-btn px-2 py-0.5 rounded-full text-[11px] font-bold bg-pink-100 text-pink-800">핑크</button>
+                  <button data-notecolor="#7c3aed" type="button" class="note-color-btn px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800">라벤더</button>
+                  <button id="noteUndoBtn" type="button" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100">↩</button>
+                  <button id="noteClearBtn" type="button" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-600">지우기</button>
                 </div>
               </div>
-              <div id="noteCanvasWrap" class="rounded-xl border border-stone-300 overflow-hidden" style="height: 205px;">
+              <div id="noteCanvasWrap" class="rounded-2xl border border-pink-200 overflow-hidden" style="height: 190px;">
                 <canvas id="noteCanvas" class="ink-base-canvas"></canvas>
                 <canvas id="noteLiveCanvas" class="ink-live-canvas drawing-active"></canvas>
               </div>
-              <!-- Logic Symbol Quick-Insert -->
-              <div class="flex items-center gap-1 flex-wrap pt-0.5">
-                <span class="text-[10.5px] font-bold text-stone-500 mr-1">기호 입력:</span>
-                <button type="button" data-sym="→" class="sym-btn px-2 py-0.5 rounded-md bg-white border border-stone-200 hover:bg-navy-50 text-xs font-mono font-bold text-navy-900">→</button>
-                <button type="button" data-sym="↔" class="sym-btn px-2 py-0.5 rounded-md bg-white border border-stone-200 hover:bg-navy-50 text-xs font-mono font-bold text-navy-900">↔</button>
-                <button type="button" data-sym="¬" class="sym-btn px-2 py-0.5 rounded-md bg-white border border-stone-200 hover:bg-navy-50 text-xs font-mono font-bold text-navy-900">¬</button>
-                <button type="button" data-sym="∧" class="sym-btn px-2 py-0.5 rounded-md bg-white border border-stone-200 hover:bg-navy-50 text-xs font-mono font-bold text-navy-900">∧</button>
-                <button type="button" data-sym="∨" class="sym-btn px-2 py-0.5 rounded-md bg-white border border-stone-200 hover:bg-navy-50 text-xs font-mono font-bold text-navy-900">∨</button>
-                <button type="button" data-sym="∴" class="sym-btn px-2 py-0.5 rounded-md bg-white border border-stone-200 hover:bg-navy-50 text-xs font-mono font-bold text-navy-900">∴</button>
-                <button type="button" data-sym="∀" class="sym-btn px-2 py-0.5 rounded-md bg-white border border-stone-200 hover:bg-navy-50 text-xs font-mono font-bold text-navy-900">∀</button>
-                <button type="button" data-sym="∃" class="sym-btn px-2 py-0.5 rounded-md bg-white border border-stone-200 hover:bg-navy-50 text-xs font-mono font-bold text-navy-900">∃</button>
+              <div class="flex items-center gap-1 flex-wrap">
+                <span class="text-[10.5px] font-bold text-slate-400 mr-1">기호:</span>
+                <button type="button" data-sym="→" class="sym-btn px-2 py-0.5 rounded-lg bg-pink-50 border border-pink-200 text-xs font-mono font-bold text-pink-900">→</button>
+                <button type="button" data-sym="↔" class="sym-btn px-2 py-0.5 rounded-lg bg-pink-50 border border-pink-200 text-xs font-mono font-bold text-pink-900">↔</button>
+                <button type="button" data-sym="¬" class="sym-btn px-2 py-0.5 rounded-lg bg-pink-50 border border-pink-200 text-xs font-mono font-bold text-pink-900">¬</button>
+                <button type="button" data-sym="∧" class="sym-btn px-2 py-0.5 rounded-lg bg-pink-50 border border-pink-200 text-xs font-mono font-bold text-pink-900">∧</button>
+                <button type="button" data-sym="∨" class="sym-btn px-2 py-0.5 rounded-lg bg-pink-50 border border-pink-200 text-xs font-mono font-bold text-pink-900">∨</button>
+                <button type="button" data-sym="∴" class="sym-btn px-2 py-0.5 rounded-lg bg-pink-50 border border-pink-200 text-xs font-mono font-bold text-pink-900">∴</button>
+                <button type="button" data-sym="∀" class="sym-btn px-2 py-0.5 rounded-lg bg-pink-50 border border-pink-200 text-xs font-mono font-bold text-pink-900">∀</button>
+                <button type="button" data-sym="∃" class="sym-btn px-2 py-0.5 rounded-lg bg-pink-50 border border-pink-200 text-xs font-mono font-bold text-pink-900">∃</button>
               </div>
-              <textarea id="userMemoInput" rows="2" placeholder="내가 이 선지를 고른(또는 배제한) 이유를 짧게 적으면 AI가 내 사고를 정밀 추적합니다..."
-                class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-navy-700"></textarea>
             </div>
 
-            <div class="flex items-center justify-between gap-2">
-              <button id="addWrongBtn" type="button" class="px-3 py-2 rounded-xl bg-gold-50 hover:bg-gold-100 border border-gold-200 text-gold-700 text-xs font-bold">🔖 오답노트에 담기</button>
+            <!-- 추출된 근거 요약 -->
+            <div class="rounded-2xl border border-pink-100 bg-white/80 p-3 text-xs space-y-1.5">
+              <div class="font-extrabold text-slate-700">📌 내가 표시한 근거</div>
+              <div id="extClaim" class="flex flex-wrap gap-1 text-slate-400"></div>
+              <div id="extPremise" class="flex flex-wrap gap-1 text-slate-400"></div>
+              <div id="extCond" class="flex flex-wrap gap-1 text-slate-400"></div>
             </div>
+
+            <button id="addWrongBtn" type="button" class="w-full py-2 rounded-2xl bg-pink-50 hover:bg-pink-100 border border-pink-200 text-pink-800 text-xs font-extrabold">🔖 오답노트에 저장</button>
           </div>
 
-          <!-- TAB 2: AI 사고추적 -->
+          <!-- TAB 2: AI 사고추적 & 착각 패턴 -->
           <div id="tab2Verify" class="right-tab-panel hidden space-y-3.5">
             <div id="verifyContent" class="space-y-3.5"></div>
           </div>
 
-          <!-- TAB 3: 선지·해설 -->
-          <div id="tab3Explain" class="right-tab-panel hidden space-y-3.5">
+          <!-- TAB 3: 선지 정오표 + 기본해설 + 오답/패스 노트 -->
+          <div id="tab3Explain" class="right-tab-panel hidden space-y-4">
             <div id="explainContent" class="space-y-3.5"></div>
-          </div>
-
-          <!-- TAB 4: 오답노트 -->
-          <div id="tab4Wrong" class="right-tab-panel hidden space-y-3.5">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs font-extrabold text-navy-950">🔖 저장된 오답노트</h3>
-              <button id="exportWrongBtn" type="button" class="px-2.5 py-1 rounded-lg bg-navy-900 text-gold-300 text-[11px] font-bold">⬇️ 백업 JSON</button>
+            <div class="pt-3 border-t border-pink-100 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-extrabold text-pink-900">🔖 저장된 오답 · ★ 패스 문항</h3>
+                <button id="exportWrongBtn" type="button" class="px-2.5 py-1 rounded-full bg-pink-500 text-white text-[11px] font-bold">⬇️ 백업 JSON</button>
+              </div>
+              <div id="wrongList" class="space-y-2"></div>
             </div>
-            <div id="wrongList" class="space-y-2.5"></div>
           </div>
 
         </div>
@@ -381,82 +375,82 @@
   <!-- ==================== 3. MODALS ==================== -->
 
   <!-- Modal A: Library -->
-  <div id="libraryModal" class="hidden fixed inset-0 z-50 bg-navy-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden border border-paper-200">
-      <div class="px-5 py-4 bg-navy-950 text-white flex items-center justify-between">
+  <div id="libraryModal" class="hidden fixed inset-0 z-50 bg-pink-950/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden border-2 border-pink-200">
+      <div class="px-5 py-4 bg-gradient-to-r from-pink-400 via-rose-400 to-purple-400 text-white flex items-center justify-between">
         <div>
-          <h3 class="text-base font-extrabold text-gold-300">📚 추리논증 교재 · 기출 · 영점잡기</h3>
-          <p class="text-xs text-indigo-200 mt-0.5">저장소의 <code class="bg-white/10 px-1 rounded">data/*.json</code>을 불러오거나 기출 PDF를 바로 변환할 수 있습니다.</p>
+          <h3 class="text-base font-extrabold">📚 추리논증 교재 · 기출 · 영점잡기</h3>
+          <p class="text-xs text-pink-50 mt-0.5">저장소의 <code class="bg-white/20 px-1 rounded">data/*.json</code>을 불러오거나 기출 PDF를 자동 변환하세요.</p>
         </div>
-        <button data-closemodal="libraryModal" type="button" class="w-8 h-8 rounded-full hover:bg-white/10 text-indigo-200 font-bold">✕</button>
+        <button data-closemodal="libraryModal" type="button" class="w-8 h-8 rounded-full hover:bg-white/20 text-white font-bold">✕</button>
       </div>
       <div class="p-5 overflow-y-auto space-y-4">
         <div class="space-y-3">
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" data-loadbook="zero" class="load-book-btn px-3.5 py-2 rounded-xl bg-gold-600 hover:bg-gold-700 text-white text-xs font-extrabold shadow-xs">🎯 영점잡기 (408문항)</button>
-            <button type="button" data-loadbook="ng" class="load-book-btn px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-extrabold">📐 논개매 6.3</button>
-            <button type="button" data-loadbook="gy" class="load-book-btn px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-900 text-white text-xs font-extrabold">⚖️ 강약매 6.3</button>
-            <label for="localJsonInput" class="cursor-pointer px-3.5 py-2 rounded-xl bg-navy-50 hover:bg-navy-100 border border-navy-200 text-navy-900 text-xs font-extrabold">📂 JSON 열기</label>
+            <button type="button" data-loadbook="zero" class="load-book-btn px-3.5 py-2 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs font-extrabold shadow-xs">🎯 영점잡기 (408문항)</button>
+            <button type="button" data-loadbook="ng" class="load-book-btn px-3.5 py-2 rounded-full bg-purple-500 hover:bg-purple-600 text-white text-xs font-extrabold">📐 논개매 6.3</button>
+            <button type="button" data-loadbook="gy" class="load-book-btn px-3.5 py-2 rounded-full bg-slate-700 hover:bg-slate-800 text-white text-xs font-extrabold">⚖️ 강약매 6.3</button>
+            <label for="localJsonInput" class="cursor-pointer px-3.5 py-2 rounded-full bg-pink-50 hover:bg-pink-100 border border-pink-200 text-pink-800 text-xs font-extrabold">📂 JSON 열기</label>
             <input id="localJsonInput" type="file" accept=".json,application/json" class="hidden" />
-            <label for="pdfConvertInput" class="cursor-pointer px-3.5 py-2 rounded-xl bg-gold-50 hover:bg-gold-100 border border-gold-300 text-gold-700 text-xs font-extrabold">📄 기출 PDF → JSON 자동변환</label>
+            <label for="pdfConvertInput" class="cursor-pointer px-3.5 py-2 rounded-full bg-peach-50 hover:bg-peach-100 border border-peach-200 text-orange-800 text-xs font-extrabold">📄 기출 PDF → JSON</label>
             <input id="pdfConvertInput" type="file" accept=".pdf,application/pdf" class="hidden" />
           </div>
-          <div class="p-3.5 rounded-2xl bg-paper-50 border border-paper-200 space-y-2">
-            <div class="text-[11px] font-extrabold text-navy-900">📚 LEET 추리논증 16개년 기출 (data/ 폴더 연동)</div>
-            <div class="flex flex-wrap gap-1.5"><button type="button" data-loadbook="2026" class="load-book-btn px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 text-stone-700 text-[11px] font-bold transition">2026</button><button type="button" data-loadbook="2025" class="load-book-btn px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 text-stone-700 text-[11px] font-bold transition">2025</button><button type="button" data-loadbook="2021" class="load-book-btn px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 text-stone-700 text-[11px] font-bold transition">2021</button><button type="button" data-loadbook="2020" class="load-book-btn px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 text-stone-700 text-[11px] font-bold transition">2020</button><button type="button" data-loadbook="2019" class="load-book-btn px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 text-stone-700 text-[11px] font-bold transition">2019</button><button type="button" data-loadbook="2018" class="load-book-btn px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 text-stone-700 text-[11px] font-bold transition">2018</button><button type="button" data-loadbook="2017" class="load-book-btn px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 text-stone-700 text-[11px] font-bold transition">2017</button><button type="button" data-loadbook="2016" class="load-book-btn px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 text-stone-700 text-[11px] font-bold transition">2016</button><button type="button" data-loadbook="2015" class="load-book-btn px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 text-stone-700 text-[11px] font-bold transition">2015</button><button type="button" data-loadbook="2014" class="load-book-btn px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 text-stone-700 text-[11px] font-bold transition">2014</button><button type="button" data-loadbook="2013" class="load-book-btn px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 text-stone-700 text-[11px] font-bold transition">2013</button><button type="button" data-loadbook="2012" class="load-book-btn px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 text-stone-700 text-[11px] font-bold transition">2012</button><button type="button" data-loadbook="2011" class="load-book-btn px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 text-stone-700 text-[11px] font-bold transition">2011</button><button type="button" data-loadbook="2010" class="load-book-btn px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 text-stone-700 text-[11px] font-bold transition">2010</button><button type="button" data-loadbook="2009" class="load-book-btn px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 text-stone-700 text-[11px] font-bold transition">2009</button><button type="button" data-loadbook="2009_pre" class="load-book-btn px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 text-stone-700 text-[11px] font-bold transition">2009예비</button></div>
-            <div class="text-[11px] font-extrabold text-gold-700 pt-1">🎯 실전 모의고사 (4회차)</div>
-            <div class="flex flex-wrap gap-1.5"><button type="button" data-loadbook="mock_1" class="load-book-btn px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-900 text-[11px] font-bold transition">모의 1회</button><button type="button" data-loadbook="mock_2" class="load-book-btn px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-900 text-[11px] font-bold transition">모의 2회</button><button type="button" data-loadbook="mock_3" class="load-book-btn px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-900 text-[11px] font-bold transition">모의 3회</button><button type="button" data-loadbook="mock_4" class="load-book-btn px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-900 text-[11px] font-bold transition">모의 4회</button></div>
+          <div class="p-3.5 rounded-2xl bg-pink-50/50 border border-pink-100 space-y-2">
+            <div class="text-[11px] font-extrabold text-pink-900">📚 LEET 추리논증 16개년 기출</div>
+            <div class="flex flex-wrap gap-1.5"><button type="button" data-loadbook="2026" class="load-book-btn px-2.5 py-1.5 rounded-full bg-white border border-pink-200 hover:bg-pink-100 hover:text-pink-800 text-slate-700 text-[11px] font-bold transition">2026</button><button type="button" data-loadbook="2025" class="load-book-btn px-2.5 py-1.5 rounded-full bg-white border border-pink-200 hover:bg-pink-100 hover:text-pink-800 text-slate-700 text-[11px] font-bold transition">2025</button><button type="button" data-loadbook="2021" class="load-book-btn px-2.5 py-1.5 rounded-full bg-white border border-pink-200 hover:bg-pink-100 hover:text-pink-800 text-slate-700 text-[11px] font-bold transition">2021</button><button type="button" data-loadbook="2020" class="load-book-btn px-2.5 py-1.5 rounded-full bg-white border border-pink-200 hover:bg-pink-100 hover:text-pink-800 text-slate-700 text-[11px] font-bold transition">2020</button><button type="button" data-loadbook="2019" class="load-book-btn px-2.5 py-1.5 rounded-full bg-white border border-pink-200 hover:bg-pink-100 hover:text-pink-800 text-slate-700 text-[11px] font-bold transition">2019</button><button type="button" data-loadbook="2018" class="load-book-btn px-2.5 py-1.5 rounded-full bg-white border border-pink-200 hover:bg-pink-100 hover:text-pink-800 text-slate-700 text-[11px] font-bold transition">2018</button><button type="button" data-loadbook="2017" class="load-book-btn px-2.5 py-1.5 rounded-full bg-white border border-pink-200 hover:bg-pink-100 hover:text-pink-800 text-slate-700 text-[11px] font-bold transition">2017</button><button type="button" data-loadbook="2016" class="load-book-btn px-2.5 py-1.5 rounded-full bg-white border border-pink-200 hover:bg-pink-100 hover:text-pink-800 text-slate-700 text-[11px] font-bold transition">2016</button><button type="button" data-loadbook="2015" class="load-book-btn px-2.5 py-1.5 rounded-full bg-white border border-pink-200 hover:bg-pink-100 hover:text-pink-800 text-slate-700 text-[11px] font-bold transition">2015</button><button type="button" data-loadbook="2014" class="load-book-btn px-2.5 py-1.5 rounded-full bg-white border border-pink-200 hover:bg-pink-100 hover:text-pink-800 text-slate-700 text-[11px] font-bold transition">2014</button><button type="button" data-loadbook="2013" class="load-book-btn px-2.5 py-1.5 rounded-full bg-white border border-pink-200 hover:bg-pink-100 hover:text-pink-800 text-slate-700 text-[11px] font-bold transition">2013</button><button type="button" data-loadbook="2012" class="load-book-btn px-2.5 py-1.5 rounded-full bg-white border border-pink-200 hover:bg-pink-100 hover:text-pink-800 text-slate-700 text-[11px] font-bold transition">2012</button><button type="button" data-loadbook="2011" class="load-book-btn px-2.5 py-1.5 rounded-full bg-white border border-pink-200 hover:bg-pink-100 hover:text-pink-800 text-slate-700 text-[11px] font-bold transition">2011</button><button type="button" data-loadbook="2010" class="load-book-btn px-2.5 py-1.5 rounded-full bg-white border border-pink-200 hover:bg-pink-100 hover:text-pink-800 text-slate-700 text-[11px] font-bold transition">2010</button><button type="button" data-loadbook="2009" class="load-book-btn px-2.5 py-1.5 rounded-full bg-white border border-pink-200 hover:bg-pink-100 hover:text-pink-800 text-slate-700 text-[11px] font-bold transition">2009</button><button type="button" data-loadbook="2009_pre" class="load-book-btn px-2.5 py-1.5 rounded-full bg-white border border-pink-200 hover:bg-pink-100 hover:text-pink-800 text-slate-700 text-[11px] font-bold transition">2009예비</button></div>
+            <div class="text-[11px] font-extrabold text-purple-800 pt-1">🎯 실전 모의고사 (4회차)</div>
+            <div class="flex flex-wrap gap-1.5"><button type="button" data-loadbook="mock_1" class="load-book-btn px-2.5 py-1.5 rounded-full bg-purple-50 border border-purple-200 hover:bg-purple-100 text-purple-800 text-[11px] font-bold transition">모의 1회</button><button type="button" data-loadbook="mock_2" class="load-book-btn px-2.5 py-1.5 rounded-full bg-purple-50 border border-purple-200 hover:bg-purple-100 text-purple-800 text-[11px] font-bold transition">모의 2회</button><button type="button" data-loadbook="mock_3" class="load-book-btn px-2.5 py-1.5 rounded-full bg-purple-50 border border-purple-200 hover:bg-purple-100 text-purple-800 text-[11px] font-bold transition">모의 3회</button><button type="button" data-loadbook="mock_4" class="load-book-btn px-2.5 py-1.5 rounded-full bg-purple-50 border border-purple-200 hover:bg-purple-100 text-purple-800 text-[11px] font-bold transition">모의 4회</button></div>
           </div>
         </div>
 
         <input id="chapterSearchInput" type="text" placeholder="챕터·문항 검색 (예: PART, T1, 조건문, 모순...)"
-          class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-xs focus:outline-none focus:ring-2 focus:ring-navy-700" />
+          class="w-full px-4 py-2 rounded-full border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-400" />
 
-        <div id="libraryStatus" class="text-xs font-bold text-stone-600">위 버튼을 눌러 교재·기출 또는 PDF/JSON 파일을 선택하세요.</div>
+        <div id="libraryStatus" class="text-xs font-bold text-slate-600">위 버튼을 눌러 교재·기출 또는 PDF/JSON 파일을 선택하세요.</div>
         <div id="chapterListGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </div>
     </div>
   </div>
 
   <!-- Modal B: Settings -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-navy-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg flex flex-col overflow-hidden">
-      <div class="px-5 py-4 bg-navy-950 text-white flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-gold-300">⚙️ AI 사고추적 설정</h3>
-        <button data-closemodal="settingsModal" type="button" class="w-8 h-8 rounded-full hover:bg-white/10 text-indigo-200 font-bold">✕</button>
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-pink-950/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg flex flex-col overflow-hidden border-2 border-pink-200">
+      <div class="px-5 py-4 bg-gradient-to-r from-pink-400 to-purple-400 text-white flex items-center justify-between">
+        <h3 class="text-base font-extrabold">⚙️ AI 사고추적 설정</h3>
+        <button data-closemodal="settingsModal" type="button" class="w-8 h-8 rounded-full hover:bg-white/20 text-white font-bold">✕</button>
       </div>
       <div class="p-5 space-y-4 text-xs">
         <div>
-          <label class="block font-bold text-stone-700 mb-1">Gemini API Key (자동 영구 저장)</label>
+          <label class="block font-bold text-slate-700 mb-1">Gemini API Key (자동 영구 저장)</label>
           <input id="apiKeyInput" type="text" autocomplete="off" placeholder="AIza..."
-            class="api-mask w-full px-3 py-2.5 rounded-xl border border-stone-300 font-mono text-xs" />
+            class="api-mask w-full px-3.5 py-2.5 rounded-2xl border border-pink-200 font-mono text-xs" />
         </div>
         <div>
-          <label class="block font-bold text-stone-700 mb-1">호출 모델</label>
-          <select id="modelSelect" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 bg-white text-xs">
+          <label class="block font-bold text-slate-700 mb-1">호출 모델</label>
+          <select id="modelSelect" class="w-full px-3.5 py-2.5 rounded-2xl border border-pink-200 bg-white text-xs">
             <option value="gemini-2.5-flash">gemini-2.5-flash (빠름 · 추천)</option>
             <option value="gemini-2.5-pro">gemini-2.5-pro (초정밀 논리)</option>
             <option value="gemini-2.0-flash">gemini-2.0-flash (안정 폴백)</option>
           </select>
         </div>
-        <button id="saveApiBtn" type="button" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-300 font-extrabold">저장하기</button>
+        <button id="saveApiBtn" type="button" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 text-white font-extrabold">저장하기</button>
       </div>
     </div>
   </div>
 
   <!-- Modal C: Paste AI JSON -->
-  <div id="pasteJsonModal" class="hidden fixed inset-0 z-50 bg-navy-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl flex flex-col overflow-hidden">
-      <div class="px-5 py-4 bg-navy-950 text-white flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-gold-300">📥 AI 사고추적 JSON 붙여넣기</h3>
-        <button data-closemodal="pasteJsonModal" type="button" class="w-8 h-8 rounded-full hover:bg-white/10 text-indigo-200 font-bold">✕</button>
+  <div id="pasteJsonModal" class="hidden fixed inset-0 z-50 bg-pink-950/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-xl flex flex-col overflow-hidden border-2 border-pink-200">
+      <div class="px-5 py-4 bg-gradient-to-r from-pink-400 to-purple-400 text-white flex items-center justify-between">
+        <h3 class="text-base font-extrabold">📥 AI 사고추적 JSON 붙여넣기</h3>
+        <button data-closemodal="pasteJsonModal" type="button" class="w-8 h-8 rounded-full hover:bg-white/20 text-white font-bold">✕</button>
       </div>
       <div class="p-5 space-y-3">
-        <textarea id="pasteJsonTextarea" rows="10" placeholder='{"evidenceScore": 90, "verdict": "...", "thoughtTrace": [...], "optionAnalysis": [...]}'
-          class="w-full rounded-xl border border-stone-300 p-3 text-xs font-mono"></textarea>
+        <textarea id="pasteJsonTextarea" rows="10" placeholder='{"evidenceScore": 90, "trapPattern": "필요·충분조건 혼동", ...}'
+          class="w-full rounded-2xl border border-pink-200 p-3 text-xs font-mono"></textarea>
         <div class="flex justify-end gap-2">
-          <button data-closemodal="pasteJsonModal" type="button" class="px-4 py-2 rounded-xl bg-stone-100 text-stone-700 text-xs font-bold">취소</button>
-          <button id="applyJsonBtn" type="button" class="px-5 py-2 rounded-xl bg-navy-900 text-gold-300 text-xs font-extrabold">반영하기</button>
+          <button data-closemodal="pasteJsonModal" type="button" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">취소</button>
+          <button id="applyJsonBtn" type="button" class="px-5 py-2 rounded-full bg-pink-500 text-white text-xs font-extrabold">반영하기</button>
         </div>
       </div>
     </div>
@@ -518,8 +512,8 @@
 
     const DEMO_CHAPTER = {
       id: 'DEMO',
-      title: '데모 · 논리적 타당성과 교란변인',
-      concept: '추리논증은 지문 요약보다 각 선지가 참/거짓이 되는 정확한 논리적 근거와 함정을 가려내는 것이 핵심입니다.\n상단 [📚 교재·기출·영점]에서 영점잡기(zero.json), 16개년 기출, 모의고사, 논개매/강약매를 바로 열 수 있습니다.',
+      title: '데모 · 2지선다 & 교란변인 훈련',
+      concept: '추리논증 40초 패스 & 2지선다 30초 룰:\n1) 40초 안에 풀이 틀이 안 잡히면 [★ 과감히 패스]를 눌러 뒤쪽 쉬운 문항을 확보하세요.\n2) 두 선지가 남으면 [⏱️ 2지선다 30초 룰]을 누르고, 틀렸을 때는 [① 내가 고른 이유 / ② 정답을 지운 이유]를 딱 1줄씩 적어 내 착각 패턴을 뽑아내세요.',
       problems: [{
         id: 'demo_1',
         num: '1',
@@ -539,19 +533,21 @@
     };
 
     const app = {
-      bookTitle: '로직 아틀리에 데모',
+      bookTitle: '파스텔 로직 카드',
       chapters: [DEMO_CHAPTER],
       curChapIdx: 0,
       curProbIdx: 0,
       hlMode: 'claim',
       penOn: false,
-      penColor: '#1e1b4b',
+      penColor: '#831843',
       penEraser: false,
       stylusOnly: true,
-      noteColor: '#1e1b4b',
+      noteColor: '#831843',
       zoom: 100,
       timerSec: 0,
       timerHandle: null,
+      twoChoiceHandle: null,
+      twoChoiceLeft: 0,
       apiKey: localStorage.getItem('churi_gemini_key') || localStorage.getItem('rt_gemini_key') || '',
       apiModel: localStorage.getItem('churi_gemini_model') || 'gemini-2.5-flash',
       surfaces: {},
@@ -563,8 +559,8 @@
     }
     function toast(msg, type) {
       const el = document.createElement('div');
-      el.className = (type === 'error' ? 'bg-rose-700' : type === 'warn' ? 'bg-amber-600' : 'bg-navy-950 border border-gold-400/30') +
-        ' text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-xl pointer-events-auto';
+      el.className = (type === 'error' ? 'bg-rose-600' : type === 'warn' ? 'bg-amber-500' : 'bg-pink-900') +
+        ' text-white px-4 py-2.5 rounded-full text-xs font-bold shadow-xl pointer-events-auto';
       el.textContent = msg;
       $('toastContainer').appendChild(el);
       setTimeout(() => el.remove(), 3000);
@@ -581,16 +577,45 @@
         const raw = localStorage.getItem('churi_st_' + pid);
         if (raw) return JSON.parse(raw);
       } catch (e) {}
-      return { highlights: [], penStrokes: [], noteStrokes: [], memo: '', picked: 0, graded: false, aiVerify: null };
+      return { highlights: [], penStrokes: [], noteStrokes: [], whyPicked: '', whyRejected: '', picked: 0, graded: false, aiVerify: null };
     }
     function saveProbState() {
       const p = curProblem();
       if (!p || !app.state) return;
       try { localStorage.setItem('churi_st_' + p.id, JSON.stringify(app.state)); } catch (e) {}
-      $('saveIndicator').textContent = '자동저장됨';
+      $('saveIndicator').textContent = '저장됨';
     }
 
-    /* ==================== VECTOR INK ENGINE (120Hz Apple Pencil + White-BG Export) ==================== */
+    /* ==================== DRILL TIMERS (40s SKIP & 30s 2-CHOICE) ==================== */
+    function showDrillBanner(msg, cls) {
+      const b = $('drillAlertBanner');
+      b.className = 'shrink-0 rounded-2xl px-4 py-2 text-xs font-extrabold flex items-center justify-between gap-2 shadow-sm ' + cls;
+      b.innerHTML = `<span>${msg}</span><button type="button" onclick="this.parentElement.classList.add('hidden')" class="opacity-70 hover:opacity-100">✕</button>`;
+      b.classList.remove('hidden');
+    }
+
+    function stopTwoChoiceTimer() {
+      if (app.twoChoiceHandle) { clearInterval(app.twoChoiceHandle); app.twoChoiceHandle = null; }
+      $('twoChoice30Btn').textContent = '⏱️ 2지선다 30초 룰';
+    }
+
+    function startTwoChoiceTimer() {
+      if (app.twoChoiceHandle) { stopTwoChoiceTimer(); return; }
+      app.twoChoiceLeft = 30;
+      $('twoChoice30Btn').textContent = '🔥 30초 남음';
+      showDrillBanner('⏱️ 2지선다 30초 룰 시작! 지문에서 결정적 반례·근거가 안 보이면 30초 뒤 과감히 찍고 넘어가세요.', 'bg-purple-100 text-purple-900 border border-purple-200');
+      app.twoChoiceHandle = setInterval(() => {
+        app.twoChoiceLeft--;
+        if (app.twoChoiceLeft <= 0) {
+          stopTwoChoiceTimer();
+          showDrillBanner('🚨 30초 종료! 더 고민해도 정답률이 오르지 않습니다. 지금 끌리는 선지 체크 후 다음 문항으로 넘어가세요!', 'bg-rose-500 text-white');
+        } else {
+          $('twoChoice30Btn').textContent = `🔥 ${app.twoChoiceLeft}초 남음`;
+        }
+      }, 1000);
+    }
+
+    /* ==================== VECTOR INK ENGINE (White-BG Export) ==================== */
     function drawStroke(ctx, st, w, h) {
       const pts = st.pts;
       if (!pts || !pts.length) return;
@@ -601,13 +626,11 @@
         ctx.strokeStyle = 'rgba(0,0,0,1)'; ctx.lineWidth = 22;
       } else {
         ctx.globalCompositeOperation = 'source-over';
-        ctx.strokeStyle = st.color || '#1e1b4b'; ctx.lineWidth = st.size || 2.1;
+        ctx.strokeStyle = st.color || '#831843'; ctx.lineWidth = st.size || 2.1;
       }
       ctx.beginPath();
       ctx.moveTo(pts[0][0] * w, pts[0][1] * h);
-      for (let i = 1; i < pts.length; i++) {
-        ctx.lineTo(pts[i][0] * w, pts[i][1] * h);
-      }
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0] * w, pts[i][1] * h);
       ctx.stroke();
       ctx.restore();
     }
@@ -665,11 +688,7 @@
         if (!drawing || (e && e.pointerId !== pid)) return;
         drawing = false; pid = null;
         clearLive();
-        if (curSt && curSt.pts.length) {
-          getStrokes().push(curSt);
-          redraw();
-          saveProbState();
-        }
+        if (curSt && curSt.pts.length) { getStrokes().push(curSt); redraw(); saveProbState(); }
         curSt = null;
       };
       liveC.addEventListener('pointerup', end);
@@ -684,15 +703,14 @@
           const off = document.createElement('canvas');
           off.width = baseC.width; off.height = baseC.height;
           const octx = off.getContext('2d');
-          octx.fillStyle = '#ffffff';
-          octx.fillRect(0, 0, off.width, off.height);
+          octx.fillStyle = '#ffffff'; octx.fillRect(0, 0, off.width, off.height);
           octx.drawImage(baseC, 0, 0);
           return off.toDataURL('image/png');
         }
       };
     }
 
-    /* ==================== RENDER PROBLEM & HIGHLIGHTS ==================== */
+    /* ==================== RENDER PROBLEM ==================== */
     function renderHighlightedText(el, rawText, sec) {
       const hls = (app.state.highlights || []).filter(h => h.sec === sec).sort((a,b) => a.start - b.start);
       if (!hls.length) { el.textContent = rawText; return; }
@@ -709,6 +727,8 @@
     }
 
     function renderProblem() {
+      stopTwoChoiceTimer();
+      $('drillAlertBanner').classList.add('hidden');
       const ch = curChapter();
       const p = curProblem();
       app.state = loadProbState(p.id);
@@ -726,92 +746,78 @@
       }
 
       renderHighlightedText($('probStem'), p.stem || '', 'stem');
-      if (p.passage) {
-        $('probPassageWrap').classList.remove('hidden');
-        renderHighlightedText($('probPassage'), p.passage, 'passage');
-      } else {
-        $('probPassageWrap').classList.add('hidden');
-      }
-      if (p.bogi) {
-        $('probBogiWrap').classList.remove('hidden');
-        renderHighlightedText($('probBogi'), p.bogi, 'bogi');
-      } else {
-        $('probBogiWrap').classList.add('hidden');
-      }
+      if (p.passage) { $('probPassageWrap').classList.remove('hidden'); renderHighlightedText($('probPassage'), p.passage, 'passage'); }
+      else $('probPassageWrap').classList.add('hidden');
 
-      const cWrap = $('probChoicesWrap');
-      const cList = $('probChoicesList');
+      if (p.bogi) { $('probBogiWrap').classList.remove('hidden'); renderHighlightedText($('probBogi'), p.bogi, 'bogi'); }
+      else $('probBogiWrap').classList.add('hidden');
+
+      const cWrap = $('probChoicesWrap'), cList = $('probChoicesList');
       if (p.choices && p.choices.length) {
         cWrap.classList.remove('hidden');
         cList.innerHTML = p.choices.map((txt, idx) => {
           const n = idx + 1;
           const isPicked = app.state.picked === n;
-          let cls = 'bg-paper-50 border-stone-200 text-stone-800 hover:bg-navy-50 hover:border-navy-300';
+          let cls = 'bg-pink-50/40 border-pink-100 text-slate-800 hover:bg-pink-50 hover:border-pink-300';
           if (app.state.graded && p.answer) {
-            if (n === p.answer) cls = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold ring-2 ring-emerald-200';
-            else if (isPicked && n !== p.answer) cls = 'bg-rose-50 border-rose-500 text-rose-900 font-bold';
+            if (n === p.answer) cls = 'bg-emerald-50 border-emerald-400 text-emerald-950 font-bold ring-2 ring-emerald-200';
+            else if (isPicked && n !== p.answer) cls = 'bg-rose-50 border-rose-400 text-rose-900 font-bold';
           } else if (isPicked) {
-            cls = 'bg-navy-900 border-navy-900 text-gold-200 font-bold shadow-xs';
+            cls = 'bg-gradient-to-r from-pink-500 to-purple-500 border-pink-500 text-white font-bold shadow-sm';
           }
-          return `<button type="button" data-choice="${n}" class="choice-btn w-full text-left px-3.5 py-2.5 rounded-xl border text-[14px] leading-snug flex items-start gap-2.5 transition ${cls}">
+          return `<button type="button" data-choice="${n}" class="choice-btn w-full text-left px-4 py-2.5 rounded-2xl border text-[14px] leading-snug flex items-start gap-2.5 transition ${cls}">
             <span class="font-extrabold shrink-0">${CIRCLED[idx]}</span>
             <span>${esc(txt)}</span>
           </button>`;
         }).join('');
-      } else {
-        cWrap.classList.add('hidden');
-      }
+      } else cWrap.classList.add('hidden');
 
-      $('userMemoInput').value = app.state.memo || '';
+      $('whyPickedInput').value = app.state.whyPicked || '';
+      $('whyRejectedInput').value = app.state.whyRejected || '';
       renderExtracted();
       renderGradeBanner();
       renderTab2();
       renderTab3();
-      renderTab4();
-      setTimeout(() => {
-        app.surfaces.problem?.sync();
-        app.surfaces.note?.sync();
-      }, 40);
+      setTimeout(() => { app.surfaces.problem?.sync(); app.surfaces.note?.sync(); }, 40);
     }
 
     function renderExtracted() {
       const map = { claim: $('extClaim'), premise: $('extPremise'), cond: $('extCond') };
       const cls = {
-        claim: 'bg-purple-50 text-purple-900 border-purple-200',
-        premise: 'bg-gold-50 text-gold-700 border-gold-200',
-        cond: 'bg-rose-50 text-rose-900 border-rose-200'
+        claim: 'bg-pink-50 text-pink-900 border-pink-200',
+        premise: 'bg-purple-50 text-purple-900 border-purple-200',
+        cond: 'bg-orange-50 text-orange-900 border-orange-200'
       };
+      const lbl = { claim: '🩷', premise: '💜', cond: '🧡' };
       ['claim','premise','cond'].forEach(k => {
         const items = (app.state.highlights || []).filter(h => h.type === k);
         map[k].innerHTML = items.length
-          ? items.map(h => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] font-semibold ${cls[k]}">${esc(h.text)}<button type="button" data-delhl="${h.id}" class="ml-0.5 opacity-60 hover:opacity-100 font-bold">×</button></span>`).join('')
-          : '<span class="text-stone-400">문제에서 드래그해 표시하면 여기에 모입니다.</span>';
+          ? items.map(h => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-semibold ${cls[k]}">${lbl[k]} ${esc(h.text)}<button type="button" data-delhl="${h.id}" class="ml-0.5 opacity-60 hover:opacity-100 font-bold">×</button></span>`).join('')
+          : '';
       });
     }
 
     function renderGradeBanner() {
-      const b = $('gradeBanner');
-      const p = curProblem();
+      const b = $('gradeBanner'), p = curProblem();
       if (!app.state.graded || !p.answer) { b.classList.add('hidden'); return; }
       const ok = app.state.picked === p.answer;
       b.classList.remove('hidden');
-      if (ok) {
-        b.className = 'rounded-2xl p-3.5 text-xs font-bold border bg-emerald-50 border-emerald-300 text-emerald-900';
-        b.textContent = `✅ 정답입니다! (${CIRCLED[p.answer - 1]}) — [⚡ AI 사고추적 · 정오판단]으로 내 사고 과정에 비약이 없었는지 검증해 보세요.`;
-      } else {
-        b.className = 'rounded-2xl p-3.5 text-xs font-bold border bg-rose-50 border-rose-300 text-rose-900';
-        b.textContent = `❌ 오답입니다. 내 선택: ${app.state.picked ? CIRCLED[app.state.picked - 1] : '미선택'} / 정답: ${CIRCLED[p.answer - 1]} — [⚡ AI 사고추적]으로 어느 지점에서 엇갈렸는지 확인하세요.`;
-      }
+      b.className = ok
+        ? 'rounded-2xl p-3 text-xs font-bold border bg-emerald-50 border-emerald-300 text-emerald-900'
+        : 'rounded-2xl p-3 text-xs font-bold border bg-rose-50 border-rose-300 text-rose-900';
+      b.textContent = ok
+        ? `✅ 정답 (${CIRCLED[p.answer - 1]}) — AI 사고추적으로 논리 비약이 없었는지 확인해 보세요.`
+        : `❌ 오답 (내 선택: ${app.state.picked ? CIRCLED[app.state.picked - 1] : '미선택'} / 정답: ${CIRCLED[p.answer - 1]}) — 아래 2지선다 1줄 이유를 적고 AI 착각분석을 눌러보세요!`;
     }
 
-    /* ==================== TAB 2 & 3: AI THOUGHT TRACKING & OPTION JUDGMENT ==================== */
+    /* ==================== AI THOUGHT TRACKING & TRAP PATTERN ==================== */
     function buildVerifyPrompt() {
       const p = curProblem();
       const hls = app.state.highlights || [];
       const fmt = (t) => hls.filter(h => h.type === t).map(h => `"${h.text}"`).join(', ') || '(미표시)';
-      return `당신은 LEET 추리논증 만점자이자 논리 사고 추적 코치입니다.
-언어이해(지문 뼈대 요약)와 달리, 추리논증은 **각 선지(①~⑤)와 <보기>(ㄱ, ㄴ, ㄷ)가 왜 참인지/왜 거짓인지 정확한 논리적 판단을 제시하고, 학생의 사고가 어느 단계에서 정답 논리와 일치하거나 엇갈렸는지 추적하는 것**이 핵심입니다.
-반드시 아래 스키마에 맞는 **순수 JSON 객체 하나만** 출력하세요.
+      return `당신은 LEET 추리논증 만점자이자 분석철학 기반 논리 코치입니다.
+학생의 2지선다 판단 이유·형광펜·손글씨를 바탕으로, **① 각 선지가 왜 참/거짓인지 엄밀한 논리 판단**, **② 학생이 걸린 고유 착각 패턴(필요·충분조건 혼동 / 지문에 없는 상식 보충 / 강화·약화 논점 이탈 / 범위·양화사 착오 등)**, **③ 단계별 사고 추적**을 제시하세요.
+반드시 **순수 JSON 객체 하나만** 출력하세요.
 
 [문제]
 발문: ${p.stem}
@@ -819,40 +825,38 @@
 ${p.bogi ? '<보기 / 판단 대상>\n' + p.bogi : ''}
 선지:
 ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
-정답: ${p.answer || '미상 (논리적으로 직접 도출하여 판정할 것)'}
+정답: ${p.answer || '미상 (논리적으로 직접 도출)'}
 참고 해설: ${(p.explanation || '').slice(0, 700)}
 
-[학생의 풀이 흔적]
-- 결론·주장 표시: ${fmt('claim')}
-- 전제·규칙 표시: ${fmt('premise')}
-- 조건·함정 표시: ${fmt('cond')}
-- 학생 메모/기호화: ${app.state.memo || '(없음)'}
+[학생의 2지선다 사고 흔적]
 - 학생 선택 답안: ${app.state.picked ? CIRCLED[app.state.picked - 1] : '미선택'}
+- 내가 고른 선지를 맞다고 생각한 이유: ${app.state.whyPicked || '(미입력)'}
+- 헷갈린/정답 선지를 지운 이유: ${app.state.whyRejected || '(미입력)'}
+- 표시한 결론/전제/조건: 결론(${fmt('claim')}) / 전제(${fmt('premise')}) / 조건(${fmt('cond')})
 
 [필수 출력 JSON 스키마]
 {
   "evidenceScore": 85,
-  "verdict": "학생의 사고 과정과 정답 판단에 대한 핵심 총평 2~3문장",
+  "trapPattern": "필요·충분조건 혼동 | 상식 보충 | 논점 이탈 | 양화사·범위 착오 | 완벽 일치 중 택1",
+  "verdict": "학생의 2지선다 판단에 대한 핵심 피드백 2~3문장",
   "thoughtTrace": [
     {
       "step": "1단계 · 조건/규칙 추출",
-      "myThought": "학생이 표시·메모·필기한 내용 기준 사고 요약",
-      "modelThought": "정답 도출을 위해 반드시 짚어야 할 정석 사고",
+      "myThought": "학생의 사고 요약",
+      "modelThought": "지문에서 100% 확정되는 정석 사고",
       "status": "MATCH | GAP | TRAP",
-      "tip": "엇갈린 지점 또는 보완할 논리 포인트 1문장"
+      "tip": "다음에 안 걸리기 위한 1줄 행동 지침"
     }
   ],
-  "matchedEvidence": ["정확히 짚은 핵심 전제/조건"],
-  "missedEvidence": ["놓친 핵심 조건/예외/단서 (왜 치명적인지 포함)"],
-  "logicFlow": "전제/규칙 → 논리 변환(대우·연쇄·반례 등) → 최종 결론(정답) 2~3줄 도식",
+  "logicFlow": "전제/규칙 → 논리 변환 → 결론 2~3줄 도식",
   "optionAnalysis": [
     {
       "num": 1,
       "label": "① 또는 ㄱ",
       "truth": "TRUE | FALSE",
-      "errorType": "정답 / 전건부정 / 후건긍정 / 필요충분혼동 / 조건누락 / 범위일탈 / 인과역전 / 단정불가 등",
-      "evidenceQuote": "판단의 직접 근거가 되는 지문 핵심 구절",
-      "reason": "왜 참인지 또는 왜 거짓인지 명확한 1~2문장 논리 판단"
+      "errorType": "정답 / 전건부정 / 후건긍정 / 필요충분혼동 / 상식보충 / 조건누락 / 단정불가",
+      "evidenceQuote": "판단의 직접 근거가 되는 지문 구절",
+      "reason": "왜 참/거짓인지 1~2문장 엄밀 판단"
     }
   ]
 }`;
@@ -860,7 +864,7 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
 
     async function callGeminiVerify() {
       if (!app.apiKey) {
-        toast('⚙️ 설정에서 Gemini API 키를 먼저 등록하거나 [📋 프롬프트]를 복사해 주세요.', 'warn');
+        toast('⚙️ 설정에서 Gemini API 키를 먼저 등록하거나 [📋 복사]를 이용해 주세요.', 'warn');
         $('settingsModal').classList.remove('hidden');
         return;
       }
@@ -874,8 +878,7 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
           if (m) parts.push({ inlineData: { mimeType: m[1], data: m[2] } });
         }
         const candidates = [...new Set([app.apiModel || 'gemini-2.5-flash', 'gemini-2.5-flash', 'gemini-2.0-flash'])];
-        let lastErr = '';
-        let data = null;
+        let lastErr = '', data = null;
         for (const model of candidates) {
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(app.apiKey.trim())}`;
           const res = await fetch(url, {
@@ -883,39 +886,30 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               contents: [{ role: 'user', parts }],
-              generationConfig: {
-                temperature: 0.15,
-                maxOutputTokens: 4096,
-                responseMimeType: 'application/json'
-              }
+              generationConfig: { temperature: 0.15, maxOutputTokens: 4096, responseMimeType: 'application/json' }
             })
           });
-          if (res.ok) {
-            data = await res.json();
-            break;
-          } else {
-            const errBody = await res.text().catch(() => '');
-            lastErr = `HTTP ${res.status} (${model}): ${errBody.slice(0, 140)}`;
-            if (res.status === 400 || res.status === 401 || res.status === 403) break;
-          }
+          if (res.ok) { data = await res.json(); break; }
+          const errBody = await res.text().catch(() => '');
+          lastErr = `HTTP ${res.status} (${model}): ${errBody.slice(0, 140)}`;
+          if (res.status === 400 || res.status === 401 || res.status === 403) break;
         }
-        if (!data) throw new Error(lastErr || 'API 응답을 받지 못했습니다.');
+        if (!data) throw new Error(lastErr || 'API 응답 없음');
         const txt = data?.candidates?.[0]?.content?.parts?.map(x => x.text || '').join('') || '';
-        if (!txt.trim()) throw new Error('모델이 빈 응답을 반환했습니다.');
         const cleaned = txt.trim().replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
         const sIdx = cleaned.indexOf('{'), eIdx = cleaned.lastIndexOf('}');
-        if (sIdx === -1 || eIdx === -1) throw new Error('JSON 형식을 찾을 수 없습니다.');
+        if (sIdx === -1 || eIdx === -1) throw new Error('JSON 파싱 실패');
         const parsed = JSON.parse(cleaned.slice(sIdx, eIdx + 1));
         app.state.aiVerify = parsed;
         saveProbState();
         renderTab2();
         renderTab3();
         switchRightTab('tab2Verify');
-        toast('✅ AI 사고 추적 및 선지 정오 판단이 완료되었습니다!');
+        toast('✨ AI 사고추적 및 착각 패턴 분석 완료!');
       } catch (err) {
         toast('AI 호출 오류: ' + err.message, 'error');
       } finally {
-        btn.disabled = false; btn.textContent = '⚡ AI 사고추적 · 정오판단';
+        btn.disabled = false; btn.textContent = '✨ AI 사고추적 · 착각분석';
       }
     }
 
@@ -923,58 +917,44 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
       const box = $('verifyContent');
       const v = app.state?.aiVerify;
       if (!v) {
-        box.innerHTML = `<div class="rounded-2xl border border-dashed border-stone-300 bg-paper-50 p-6 text-center space-y-2 text-xs">
-          <div class="text-2xl">🧭</div>
-          <div class="font-extrabold text-navy-950">AI 사고 추적 &amp; 선지 정오 판단</div>
-          <p class="text-stone-500 leading-relaxed">왼쪽 문제·선지에 필기하거나 근거를 표시한 뒤 <b>[⚡ AI 사고추적 · 정오판단]</b>을 누르면,<br/>내 사고와 정석 논리의 분기점 + 선지별 참/거짓 근거를 한눈에 추적해 드립니다.</p>
+        box.innerHTML = `<div class="rounded-3xl border border-dashed border-pink-200 bg-pink-50/40 p-6 text-center space-y-2 text-xs">
+          <div class="text-2xl">🌸</div>
+          <div class="font-extrabold text-pink-950">2지선다 사고 추적 &amp; 착각 패턴 분석</div>
+          <p class="text-slate-500 leading-relaxed">① 내가 고른 이유와 ② 지운 이유를 1줄씩 적고<br/><b>[✨ AI 사고추적 · 착각분석]</b>을 누르면 내 논리 분기점을 찾아드립니다.</p>
         </div>`;
         return;
       }
       const trace = Array.isArray(v.thoughtTrace) ? v.thoughtTrace : [];
-      const badgeCls = (st) => st === 'MATCH'
-        ? 'bg-emerald-100 text-emerald-800'
-        : st === 'TRAP' ? 'bg-rose-100 text-rose-800' : 'bg-gold-100 text-gold-700';
-      const badgeTxt = (st) => st === 'MATCH' ? '일치' : st === 'TRAP' ? '함정 주의' : '보완 필요';
+      const badgeCls = (st) => st === 'MATCH' ? 'bg-emerald-100 text-emerald-800' : st === 'TRAP' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800';
+      const badgeTxt = (st) => st === 'MATCH' ? '일치' : st === 'TRAP' ? '착각 함정' : '보완 필요';
 
       box.innerHTML = `
-        <div class="rounded-2xl bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white p-4 space-y-2 border border-gold-400/30 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-gold-300">사고 정합도</span>
-            <button type="button" data-jumptab="tab3Explain" class="jump-tab-btn text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-gold-500 text-navy-950 hover:bg-gold-400">선지별 정오표 보기 →</button>
+        <div class="rounded-3xl bg-gradient-to-br from-pink-500 via-rose-400 to-purple-500 text-white p-4 space-y-2 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold bg-white/20 px-2.5 py-0.5 rounded-full">🎯 착각 패턴: ${esc(v.trapPattern || '분석 완료')}</span>
+            <button type="button" data-jumptab="tab3Explain" class="jump-tab-btn text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-white text-pink-700 hover:bg-pink-50">선지 정오표 →</button>
           </div>
-          <div class="text-2xl font-extrabold text-white">${esc(v.evidenceScore ?? '-')} <span class="text-xs font-normal text-indigo-200">/ 100점</span></div>
-          <p class="text-xs leading-relaxed text-indigo-100">${esc(v.verdict || '')}</p>
+          <div class="text-2xl font-extrabold">${esc(v.evidenceScore ?? '-')} <span class="text-xs font-normal text-pink-100">/ 100점</span></div>
+          <p class="text-xs leading-relaxed text-pink-50">${esc(v.verdict || '')}</p>
         </div>
 
-        ${v.logicFlow ? `<div class="rounded-2xl bg-navy-50/70 border border-navy-200 p-3.5 text-xs space-y-1">
-          <div class="font-extrabold text-navy-900">🔗 정석 논리 도식 (전제 → 결론)</div>
-          <p class="text-stone-800 leading-relaxed whitespace-pre-line font-mono text-[11.5px]">${esc(v.logicFlow)}</p>
+        ${v.logicFlow ? `<div class="rounded-2xl bg-purple-50/70 border border-purple-200 p-3.5 text-xs space-y-1">
+          <div class="font-extrabold text-purple-900">🔗 정석 논리 도식</div>
+          <p class="text-slate-800 leading-relaxed whitespace-pre-line font-mono text-[11.5px]">${esc(v.logicFlow)}</p>
         </div>` : ''}
 
         ${trace.length ? `<div class="space-y-2">
-          <div class="text-xs font-extrabold text-navy-950">🧭 단계별 사고 추적 (나의 사고 vs 정석 사고)</div>
+          <div class="text-xs font-extrabold text-pink-950">🧭 단계별 사고 추적 (내 사고 vs 정석 사고)</div>
           ${trace.map(t => `
-            <div class="rounded-xl border border-paper-200 bg-white p-3 text-xs space-y-1.5 shadow-2xs">
+            <div class="rounded-2xl border border-pink-100 bg-white p-3 text-xs space-y-1.5 shadow-2xs">
               <div class="flex items-center justify-between gap-2">
-                <span class="font-extrabold text-navy-900">${esc(t.step || '단계')}</span>
-                <span class="px-2 py-0.5 rounded-md text-[10.5px] font-extrabold ${badgeCls(t.status)}">${badgeTxt(t.status)}</span>
+                <span class="font-extrabold text-pink-900">${esc(t.step || '단계')}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10.5px] font-extrabold ${badgeCls(t.status)}">${badgeTxt(t.status)}</span>
               </div>
-              <div class="grid grid-cols-1 gap-1.5 pt-0.5">
-                <div class="rounded-lg bg-paper-50 p-2 border border-stone-200"><span class="font-bold text-stone-500">내 사고:</span> ${esc(t.myThought || '-')}</div>
-                <div class="rounded-lg bg-navy-50/60 p-2 border border-navy-100"><span class="font-bold text-navy-800">정석 사고:</span> ${esc(t.modelThought || '-')}</div>
-              </div>
-              ${t.tip ? `<div class="text-[11px] font-semibold text-gold-700 bg-gold-50 rounded-lg px-2.5 py-1.5 border border-gold-200">💡 ${esc(t.tip)}</div>` : ''}
+              <div class="rounded-xl bg-pink-50/50 p-2 border border-pink-100"><span class="font-bold text-pink-700">내 사고:</span> ${esc(t.myThought || '-')}</div>
+              <div class="rounded-xl bg-purple-50/50 p-2 border border-purple-100"><span class="font-bold text-purple-800">정석 사고:</span> ${esc(t.modelThought || '-')}</div>
+              ${t.tip ? `<div class="text-[11px] font-semibold text-orange-800 bg-peach-50 rounded-xl px-2.5 py-1.5 border border-peach-200">💡 ${esc(t.tip)}</div>` : ''}
             </div>`).join('')}
-        </div>` : ''}
-
-        ${(v.matchedEvidence || []).length ? `<div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs space-y-1">
-          <div class="font-extrabold text-emerald-900">✅ 정확히 짚은 근거</div>
-          <ul class="list-disc pl-4 space-y-1 text-emerald-950">${v.matchedEvidence.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-        </div>` : ''}
-
-        ${(v.missedEvidence || []).length ? `<div class="rounded-2xl bg-rose-50 border border-rose-200 p-3.5 text-xs space-y-1">
-          <div class="font-extrabold text-rose-800">⚠️ 놓친 조건 · 예외 · 함정</div>
-          <ul class="list-disc pl-4 space-y-1 text-rose-950">${v.missedEvidence.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         </div>` : ''}
       `;
     }
@@ -985,60 +965,64 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
       const v = app.state?.aiVerify;
       let html = '';
       if (v && Array.isArray(v.optionAnalysis) && v.optionAnalysis.length) {
-        html += `<div class="space-y-2.5">
-          <div class="text-xs font-extrabold text-navy-900">⚖️ AI 선지·보기별 정오 판단 &amp; 함정 해부</div>
+        html += `<div class="space-y-2">
+          <div class="text-xs font-extrabold text-pink-900">⚖️ AI 선지·보기별 정오 판단</div>
           ${v.optionAnalysis.map(o => `
-            <div class="rounded-xl border ${o.truth === 'TRUE' ? 'border-emerald-300 bg-emerald-50/40' : 'border-stone-200 bg-white'} p-3 text-xs space-y-1.5">
+            <div class="rounded-2xl border ${o.truth === 'TRUE' ? 'border-emerald-300 bg-emerald-50/40' : 'border-pink-100 bg-white'} p-3 text-xs space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="font-extrabold text-navy-950">${esc(o.label || (CIRCLED[(o.num||1)-1] || (o.num + '번')))}</span>
-                <span class="px-2 py-0.5 rounded-md text-[10.5px] font-extrabold ${o.truth === 'TRUE' ? 'bg-emerald-600 text-white' : 'bg-rose-100 text-rose-800'}">${o.truth === 'TRUE' ? '⭕ 참 · ' : '❌ 거짓 · '}${esc(o.errorType || '')}</span>
+                <span class="font-extrabold text-slate-900">${esc(o.label || (CIRCLED[(o.num||1)-1] || (o.num + '번')))}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10.5px] font-extrabold ${o.truth === 'TRUE' ? 'bg-emerald-500 text-white' : 'bg-rose-100 text-rose-700'}">${o.truth === 'TRUE' ? '⭕ 참 · ' : '❌ 거짓 · '}${esc(o.errorType || '')}</span>
               </div>
-              ${o.evidenceQuote ? `<div class="text-[11px] text-gold-700 bg-gold-50 border border-gold-200 rounded-lg px-2 py-1">📌 근거: "${esc(o.evidenceQuote)}"</div>` : ''}
-              <p class="text-stone-700 leading-relaxed">${esc(o.reason || '')}</p>
+              ${o.evidenceQuote ? `<div class="text-[11px] text-purple-800 bg-purple-50 border border-purple-100 rounded-xl px-2.5 py-1">📌 근거: "${esc(o.evidenceQuote)}"</div>` : ''}
+              <p class="text-slate-700 leading-relaxed">${esc(o.reason || '')}</p>
             </div>`).join('')}
         </div>`;
       }
-      html += `<div class="rounded-2xl border border-paper-200 bg-paper-50 p-4 text-xs space-y-1.5">
-        <div class="font-extrabold text-navy-950">📖 기본 해설 ${p.answer ? `(정답 ${CIRCLED[p.answer-1]})` : ''}</div>
-        <div class="text-stone-700 leading-relaxed whitespace-pre-line">${esc(p.explanation || '등록된 기본 해설이 없습니다. 상단 [⚡ AI 사고추적 · 정오판단]을 실행해 보세요.')}</div>
+      html += `<div class="rounded-2xl border border-pink-100 bg-pink-50/40 p-4 text-xs space-y-1.5">
+        <div class="font-extrabold text-pink-950">📖 기본 해설 ${p.answer ? `(정답 ${CIRCLED[p.answer-1]})` : ''}</div>
+        <div class="text-slate-700 leading-relaxed whitespace-pre-line">${esc(p.explanation || '등록된 기본 해설이 없습니다. [✨ AI 사고추적]을 실행해 보세요.')}</div>
       </div>`;
       box.innerHTML = html;
+      renderWrongList();
     }
 
-    /* ==================== TAB 4: WRONG NOTE ==================== */
+    /* ==================== WRONG & PASS LIST ==================== */
     function getWrongList() {
       try { return JSON.parse(localStorage.getItem('churi_wrong_list') || '[]'); } catch (e) { return []; }
     }
-    function addWrongCurrent() {
+    function addWrongCurrent(tag) {
       const ch = curChapter(), p = curProblem();
       const list = getWrongList().filter(x => x.id !== p.id);
-      list.unshift({ id: p.id, book: app.bookTitle, chap: ch.title, num: p.num, stem: p.stem, answer: p.answer, note: app.state.memo || '' });
+      list.unshift({
+        id: p.id, tag: tag || '오답', book: app.bookTitle, chap: ch.title, num: p.num,
+        stem: p.stem, answer: p.answer,
+        note: [app.state.whyPicked && ('선택이유: ' + app.state.whyPicked), app.state.whyRejected && ('배제이유: ' + app.state.whyRejected)].filter(Boolean).join(' / ')
+      });
       localStorage.setItem('churi_wrong_list', JSON.stringify(list));
-      renderTab4();
-      toast('🔖 오답노트에 저장되었습니다.');
+      renderWrongList();
     }
-    function renderTab4() {
+    function renderWrongList() {
       const list = getWrongList();
       $('wrongList').innerHTML = list.length ? list.map((w, idx) => `
-        <div class="rounded-xl border border-paper-200 bg-paper-50 p-3 text-xs space-y-1">
+        <div class="rounded-2xl border border-pink-100 bg-white p-3 text-xs space-y-1">
           <div class="flex items-center justify-between">
-            <span class="font-extrabold text-navy-900">${esc(w.chap)} · 문${esc(w.num)}</span>
-            <button type="button" data-delwrong="${idx}" class="text-rose-600 font-bold">삭제</button>
+            <span class="font-extrabold text-pink-800">${w.tag === '패스' ? '★ 패스 · ' : '🔖 오답 · '}${esc(w.chap)} · 문${esc(w.num)}</span>
+            <button type="button" data-delwrong="${idx}" class="text-rose-500 font-bold">삭제</button>
           </div>
-          <div class="text-stone-800 font-semibold line-clamp-2">${esc(w.stem)}</div>
-          ${w.note ? `<div class="text-stone-500">메모: ${esc(w.note)}</div>` : ''}
+          <div class="text-slate-800 font-semibold line-clamp-2">${esc(w.stem)}</div>
+          ${w.note ? `<div class="text-slate-500 text-[11px]">${esc(w.note)}</div>` : ''}
         </div>
-      `).join('') : '<p class="text-xs text-stone-400 text-center py-6">저장된 오답 문항이 없습니다.</p>';
+      `).join('') : '<p class="text-xs text-slate-400 text-center py-4">저장된 오답·패스 문항이 없습니다.</p>';
     }
 
-    /* ==================== LIBRARY & IN-APP PDF TO JSON CONVERTER ==================== */
+    /* ==================== LIBRARY & PDF TO JSON ==================== */
     function renderChapterGrid(filter) {
       const q = (filter || '').toLowerCase();
       const list = app.chapters.map((c, idx) => ({ c, idx })).filter(({ c }) => !q || (c.title || '').toLowerCase().includes(q));
       $('chapterListGrid').innerHTML = list.map(({ c, idx }) => `
-        <button type="button" data-pickchap="${idx}" class="pick-chap-btn text-left p-3 rounded-xl border border-stone-200 bg-white hover:border-navy-600 hover:bg-navy-50/50 transition">
-          <div class="text-xs font-extrabold text-stone-900">${esc(c.title)}</div>
-          <div class="text-[11px] text-stone-500 mt-0.5">${(c.problems || []).length}문항</div>
+        <button type="button" data-pickchap="${idx}" class="pick-chap-btn text-left p-3 rounded-2xl border border-pink-100 bg-white hover:border-pink-400 hover:bg-pink-50/50 transition">
+          <div class="text-xs font-extrabold text-slate-900">${esc(c.title)}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">${(c.problems || []).length}문항</div>
         </button>
       `).join('');
     }
@@ -1048,34 +1032,23 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
       try {
         const res = await fetch(`./data/${bookKey}.json?v=${Date.now()}`);
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const json = await res.json();
-        applyLoadedBook(json);
+        applyLoadedBook(await res.json());
       } catch (err) {
-        $('libraryStatus').textContent = `⚠️ data/${bookKey}.json을 찾을 수 없습니다. 깃허브 data/ 폴더에 올리거나 [📂 JSON 열기]로 바로 열어주세요.`;
+        $('libraryStatus').textContent = `⚠️ data/${bookKey}.json을 찾을 수 없습니다. 깃허브 data/ 폴더에 올리거나 [📂 JSON 열기]를 이용해 주세요.`;
       }
     }
 
     function applyLoadedBook(json) {
-      if (Array.isArray(json.chapters)) {
-        app.bookTitle = json.title || '추리논증 교재';
-        app.chapters = json.chapters;
-      } else if (Array.isArray(json.problems)) {
-        app.bookTitle = json.title || '추리논증 문제집';
-        app.chapters = [{ id: 'ALL', title: app.bookTitle, concept: '', problems: json.problems }];
-      } else {
-        toast('지원하지 않는 JSON 형식입니다.', 'error');
-        return;
-      }
+      if (Array.isArray(json.chapters)) { app.bookTitle = json.title || '추리논증 교재'; app.chapters = json.chapters; }
+      else if (Array.isArray(json.problems)) { app.bookTitle = json.title || '추리논증 문제집'; app.chapters = [{ id: 'ALL', title: app.bookTitle, concept: '', problems: json.problems }]; }
+      else { toast('지원하지 않는 JSON 형식입니다.', 'error'); return; }
       $('libraryStatus').textContent = `✅ ${app.bookTitle} (${app.chapters.length}개 챕터 로드됨 — 아래 챕터를 클릭하세요)`;
       renderChapterGrid('');
     }
 
     async function convertPdfToLeetJson(file) {
-      if (!window.pdfjsLib) {
-        toast('PDF.js 로드 중입니다. 잠시 후 다시 시도해 주세요.', 'warn');
-        return;
-      }
-      $('libraryStatus').textContent = `⏳ "${file.name}" PDF 분석 및 JSON 변환 중...`;
+      if (!window.pdfjsLib) { toast('PDF.js 로드 중입니다.', 'warn'); return; }
+      $('libraryStatus').textContent = `⏳ "${file.name}" PDF 변환 중...`;
       try {
         const buf = await file.arrayBuffer();
         const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
@@ -1083,82 +1056,45 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
         for (let p = 1; p <= pdf.numPages; p++) {
           const page = await pdf.getPage(p);
           const content = await page.getTextContent();
-          const lines = content.items.map(it => it.str).join(' ');
-          fullText += '\n' + lines;
+          fullText += '\n' + content.items.map(it => it.str).join(' ');
         }
-        const cleaned = fullText
-          .replace(/\r/g, '')
-          .replace(/<\s*보\s+기\s*>/g, '<보기>')
-          .replace(/\s{2,}/g, ' ');
-
+        const cleaned = fullText.replace(/\r/g, '').replace(/<\s*보\s+기\s*>/g, '<보기>').replace(/\s{2,}/g, ' ');
         const matches = [...cleaned.matchAll(/(?:^|\s)(\d{1,2})\.\s+/g)];
         const problems = [];
         for (let i = 0; i < matches.length; i++) {
           const num = parseInt(matches[i][1], 10);
           if (num < 1 || num > 40) continue;
-          const start = matches[i].index;
-          const end = (i + 1 < matches.length) ? matches[i + 1].index : cleaned.length;
-          const block = cleaned.slice(start, end).trim();
+          const block = cleaned.slice(matches[i].index, (i + 1 < matches.length) ? matches[i + 1].index : cleaned.length).trim();
           if (block.length < 40) continue;
-
           let body = block, choices = [];
           const c1 = block.indexOf('①');
           if (c1 !== -1) {
             body = block.slice(0, c1).trim();
-            const cPart = block.slice(c1);
-            const cSplit = cPart.split(/(?=[①②③④⑤])/);
-            choices = cSplit.filter(s => /^[①②③④⑤]/.test(s.trim())).map(s => s.replace(/^[①②③④⑤]\s*/, '').trim()).slice(0, 5);
+            choices = block.slice(c1).split(/(?=[①②③④⑤])/).filter(s => /^[①②③④⑤]/.test(s.trim())).map(s => s.replace(/^[①②③④⑤]\s*/, '').trim()).slice(0, 5);
           }
           let bogi = '';
           const bIdx = body.indexOf('<보기>');
-          if (bIdx !== -1) {
-            bogi = body.slice(bIdx + 4).trim();
-            body = body.slice(0, bIdx).trim();
-          }
+          if (bIdx !== -1) { bogi = body.slice(bIdx + 4).trim(); body = body.slice(0, bIdx).trim(); }
           const qMark = body.search(/[?？]/);
           let stem = body, passage = '';
-          if (qMark !== -1 && qMark < 160) {
-            stem = body.slice(0, qMark + 1).trim();
-            passage = body.slice(qMark + 1).trim();
-          }
-          problems.push({
-            id: `pdf_${num}_${Date.now()}`,
-            num: String(num),
-            stem, passage, bogi, choices,
-            answer: 0, explanation: ''
-          });
+          if (qMark !== -1 && qMark < 160) { stem = body.slice(0, qMark + 1).trim(); passage = body.slice(qMark + 1).trim(); }
+          problems.push({ id: `pdf_${num}_${Date.now()}`, num: String(num), stem, passage, bogi, choices, answer: 0, explanation: '' });
         }
-
-        if (!problems.length) {
-          $('libraryStatus').textContent = '⚠️ 문항 번호(1. 2. ...)를 인식하지 못했습니다. 텍스트가 포함된 PDF인지 확인해 주세요.';
-          return;
-        }
+        if (!problems.length) { $('libraryStatus').textContent = '⚠️ 문항 번호를 인식하지 못했습니다.'; return; }
         const baseName = file.name.replace(/\.pdf$/i, '');
-        const jsonObj = {
-          year: baseName,
-          title: `${baseName} (PDF 자동변환)`,
-          totalProblems: problems.length,
-          chapters: [{ id: 'PDF_ALL', title: `${baseName} (${problems.length}문항)`, concept: '', problems }]
-        };
+        const jsonObj = { year: baseName, title: `${baseName} (PDF 변환)`, totalProblems: problems.length, chapters: [{ id: 'PDF_ALL', title: `${baseName} (${problems.length}문항)`, concept: '', problems }] };
         const blob = new Blob([JSON.stringify(jsonObj, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `${baseName}.json`;
-        a.click();
-        URL.revokeObjectURL(a.href);
-
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${baseName}.json`; a.click(); URL.revokeObjectURL(a.href);
         applyLoadedBook(jsonObj);
-        toast(`✅ ${problems.length}문항 자동 변환 완료! JSON 다운로드 및 로드되었습니다.`);
-      } catch (err) {
-        $('libraryStatus').textContent = '❌ PDF 변환 오류: ' + err.message;
-      }
+        toast(`✅ ${problems.length}문항 PDF → JSON 변환 완료!`);
+      } catch (err) { $('libraryStatus').textContent = '❌ PDF 변환 오류: ' + err.message; }
     }
 
     /* ==================== VIEW & EVENTS ==================== */
     function switchRightTab(tabId) {
       document.querySelectorAll('.right-tab-btn').forEach(b => {
         const on = b.dataset.righttab === tabId;
-        b.className = 'right-tab-btn py-1.5 px-1 rounded-lg text-[11px] ' + (on ? 'font-extrabold bg-navy-900 text-gold-300' : 'font-bold text-stone-600');
+        b.className = 'right-tab-btn py-1.5 px-1 rounded-xl text-[11px] ' + (on ? 'font-extrabold bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-xs' : 'font-bold text-slate-600');
       });
       document.querySelectorAll('.right-tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== tabId));
     }
@@ -1168,8 +1104,8 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
       $('penStatusHint').classList.toggle('hidden', !app.penOn);
       $('penModeBtn').textContent = app.penOn ? '✒️ 선지·지문 필기 ON' : '✒️ 선지·지문 필기 OFF';
       $('penModeBtn').className = app.penOn
-        ? 'px-2.5 py-1 rounded-lg border border-navy-900 bg-navy-900 text-gold-300 text-xs font-extrabold shadow-xs'
-        : 'px-2.5 py-1 rounded-lg border border-stone-300 bg-white text-stone-700 text-xs font-bold';
+        ? 'px-3 py-1 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white text-xs font-extrabold shadow-xs'
+        : 'px-3 py-1 rounded-full border border-pink-300 bg-white text-pink-800 text-xs font-extrabold';
     }
 
     function applySelectionHighlight(type) {
@@ -1181,16 +1117,11 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
       if (!target) return;
       const sec = target.dataset.sec;
       const rPre = document.createRange();
-      rPre.selectNodeContents(target);
-      rPre.setEnd(range.startContainer, range.startOffset);
-      const start = rPre.toString().length;
-      const text = sel.toString();
-      const end = start + text.length;
-      app.state.highlights.push({ id: 'h_' + Date.now(), sec, start, end, text, type: type || app.hlMode });
-      sel.removeAllRanges();
-      $('floatingHlBar').classList.add('hidden');
-      saveProbState();
-      renderProblem();
+      rPre.selectNodeContents(target); rPre.setEnd(range.startContainer, range.startOffset);
+      const start = rPre.toString().length, text = sel.toString();
+      app.state.highlights.push({ id: 'h_' + Date.now(), sec, start, end: start + text.length, text, type: type || app.hlMode });
+      sel.removeAllRanges(); $('floatingHlBar').classList.add('hidden');
+      saveProbState(); renderProblem();
     }
 
     function initApp() {
@@ -1198,42 +1129,24 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
       $('modelSelect').value = app.apiModel;
       $('apiReadyDot').classList.toggle('hidden', !app.apiKey);
 
-      app.surfaces.problem = createInkSurface(
-        'penCanvas', 'penLiveCanvas', 'problemPaper',
-        () => app.state.penStrokes,
-        () => app.penOn,
-        () => ({ tool: app.penEraser ? 'eraser' : 'pen', color: app.penColor, size: 2.2 })
-      );
-      app.surfaces.note = createInkSurface(
-        'noteCanvas', 'noteLiveCanvas', 'noteCanvasWrap',
-        () => app.state.noteStrokes,
-        () => true,
-        () => ({ tool: 'pen', color: app.noteColor, size: 2.0 })
-      );
+      app.surfaces.problem = createInkSurface('penCanvas', 'penLiveCanvas', 'problemPaper', () => app.state.penStrokes, () => app.penOn, () => ({ tool: app.penEraser ? 'eraser' : 'pen', color: app.penColor, size: 2.2 }));
+      app.surfaces.note = createInkSurface('noteCanvas', 'noteLiveCanvas', 'noteCanvasWrap', () => app.state.noteStrokes, () => true, () => ({ tool: 'pen', color: app.noteColor, size: 2.0 }));
 
-      renderProblem();
-      updatePenUI();
+      renderProblem(); updatePenUI();
 
-      $('prevProbBtn').onclick = () => { if (app.curProbIdx > 0) { app.curProbIdx--; renderProblem(); } };
-      $('nextProbBtn').onclick = () => {
-        const len = (curChapter().problems || []).length;
-        if (app.curProbIdx + 1 < len) { app.curProbIdx++; renderProblem(); }
-      };
+      $('prevProbBtn').onclick = () => { if (app.curProbIdx > 0) { app.curProbIdx--; app.timerSec = 0; $('timerDisplay').textContent = '00:00'; renderProblem(); } };
+      $('nextProbBtn').onclick = () => { const len = (curChapter().problems || []).length; if (app.curProbIdx + 1 < len) { app.curProbIdx++; app.timerSec = 0; $('timerDisplay').textContent = '00:00'; renderProblem(); } };
       $('toggleConceptBtn').onclick = () => $('conceptBox').classList.toggle('hidden');
 
-      document.querySelectorAll('.layout-btn').forEach(b => b.onclick = () => {
-        const m = b.dataset.layout;
-        document.querySelectorAll('.layout-btn').forEach(x => x.className = 'layout-btn px-2 py-1 rounded-lg ' + (x===b ? 'bg-gold-500 text-navy-950 shadow-xs' : 'text-indigo-100'));
-        $('leftPane').classList.toggle('hidden', m === 'right');
-        $('rightPane').classList.toggle('hidden', m === 'left');
-        setTimeout(() => { app.surfaces.problem?.sync(); app.surfaces.note?.sync(); }, 50);
-      });
-
-      const applyZoom = () => {
-        $('zoomLabel').textContent = app.zoom + '%';
-        $('problemPaper').style.fontSize = (app.zoom / 100) + 'em';
-        setTimeout(() => app.surfaces.problem?.sync(), 50);
+      $('twoChoice30Btn').onclick = startTwoChoiceTimer;
+      $('passProbBtn').onclick = () => {
+        addWrongCurrent('패스');
+        toast('★ 패스 목록에 저장하고 다음 문항으로 넘어갑니다!');
+        const len = (curChapter().problems || []).length;
+        if (app.curProbIdx + 1 < len) { app.curProbIdx++; app.timerSec = 0; $('timerDisplay').textContent = '00:00'; renderProblem(); }
       };
+
+      const applyZoom = () => { $('zoomLabel').textContent = app.zoom + '%'; $('problemPaper').style.fontSize = (app.zoom / 100) + 'em'; setTimeout(() => app.surfaces.problem?.sync(), 50); };
       $('zoomInBtn').onclick = () => { app.zoom = Math.min(130, app.zoom + 10); applyZoom(); };
       $('zoomOutBtn').onclick = () => { app.zoom = Math.max(80, app.zoom - 10); applyZoom(); };
 
@@ -1244,171 +1157,122 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
           app.timerHandle = setInterval(() => {
             app.timerSec++;
             $('timerDisplay').textContent = `${String(Math.floor(app.timerSec/60)).padStart(2,'0')}:${String(app.timerSec%60).padStart(2,'0')}`;
+            if (app.timerSec === 40) {
+              showDrillBanner('⏱️ 40초 경과! 풀이 틀이 안 잡히면 상단 [★ 과감히 패스]를 눌러 뒤쪽 쉬운 문항을 확보하세요.', 'bg-amber-100 text-amber-900 border border-amber-300');
+            } else if (app.timerSec === 180) {
+              showDrillBanner('🚨 3분 경과! 추리논증 권장 시간(3분) 도달 — 지금 결론 내리고 넘어가세요.', 'bg-rose-100 text-rose-800 border border-rose-300');
+            }
           }, 1000);
         }
       };
-      $('timerResetBtn').onclick = () => { app.timerSec = 0; $('timerDisplay').textContent = '00:00'; };
+      $('timerResetBtn').onclick = () => { app.timerSec = 0; $('timerDisplay').textContent = '00:00'; $('drillAlertBanner').classList.add('hidden'); };
 
       document.querySelectorAll('.hl-btn').forEach(b => b.onclick = () => {
         app.hlMode = b.dataset.hl; app.penOn = false; updatePenUI();
-        document.querySelectorAll('.hl-btn').forEach(x => x.classList.remove('border-2','border-purple-600','bg-purple-50','border-gold-600','bg-gold-50','border-rose-600','bg-rose-50'));
-        if (b.dataset.hl === 'claim') b.classList.add('border-2','border-purple-600','bg-purple-50');
-        if (b.dataset.hl === 'premise') b.classList.add('border-2','border-gold-600','bg-gold-50');
-        if (b.dataset.hl === 'cond') b.classList.add('border-2','border-rose-600','bg-rose-50');
+        document.querySelectorAll('.hl-btn').forEach(x => x.classList.remove('border-2','border-pink-500','bg-pink-50','border-purple-500','bg-purple-50','border-orange-500','bg-orange-50'));
+        if (b.dataset.hl === 'claim') b.classList.add('border-2','border-pink-500','bg-pink-50');
+        if (b.dataset.hl === 'premise') b.classList.add('border-2','border-purple-500','bg-purple-50');
+        if (b.dataset.hl === 'cond') b.classList.add('border-2','border-orange-500','bg-orange-50');
       });
       $('penModeBtn').onclick = () => { app.penOn = !app.penOn; app.penEraser = false; updatePenUI(); };
       document.querySelectorAll('.pen-color-btn').forEach(b => b.onclick = () => {
         app.penColor = b.dataset.pencolor; app.penEraser = false;
-        document.querySelectorAll('.pen-color-btn').forEach(x => x.classList.remove('ring-2','ring-offset-1','ring-gold-500'));
-        b.classList.add('ring-2','ring-offset-1','ring-gold-500');
+        document.querySelectorAll('.pen-color-btn').forEach(x => x.classList.remove('ring-2','ring-offset-1','ring-pink-400'));
+        b.classList.add('ring-2','ring-offset-1','ring-pink-400');
       });
       $('penUndoBtn').onclick = () => app.surfaces.problem?.undo();
       $('penEraserBtn').onclick = () => { app.penEraser = !app.penEraser; app.penOn = true; updatePenUI(); };
       $('penClearBtn').onclick = () => app.surfaces.problem?.clear();
-      $('stylusOnlyBtn').onclick = () => {
-        app.stylusOnly = !app.stylusOnly;
-        $('stylusOnlyBtn').textContent = app.stylusOnly ? '✏️ 펜전용 ON' : '👆 손가락 허용';
-      };
+      $('stylusOnlyBtn').onclick = () => { app.stylusOnly = !app.stylusOnly; $('stylusOnlyBtn').textContent = app.stylusOnly ? '✏️ 펜전용 ON' : '👆 손가락 허용'; };
       $('clearHighlightsBtn').onclick = () => { app.state.highlights = []; saveProbState(); renderProblem(); };
 
       document.querySelectorAll('.note-color-btn').forEach(b => b.onclick = () => { app.noteColor = b.dataset.notecolor; });
       $('noteUndoBtn').onclick = () => app.surfaces.note?.undo();
       $('noteClearBtn').onclick = () => app.surfaces.note?.clear();
-      $('userMemoInput').oninput = (e) => { app.state.memo = e.target.value; saveProbState(); };
+      $('whyPickedInput').oninput = (e) => { app.state.whyPicked = e.target.value; saveProbState(); };
+      $('whyRejectedInput').oninput = (e) => { app.state.whyRejected = e.target.value; saveProbState(); };
 
       document.querySelectorAll('.sym-btn').forEach(b => b.onclick = () => {
-        const ta = $('userMemoInput');
-        const sym = b.dataset.sym;
-        const start = ta.selectionStart ?? ta.value.length;
-        const end = ta.selectionEnd ?? ta.value.length;
-        ta.value = ta.value.slice(0, start) + sym + ta.value.slice(end);
-        ta.selectionStart = ta.selectionEnd = start + sym.length;
-        ta.focus();
-        app.state.memo = ta.value; saveProbState();
+        const ta = $('whyPickedInput');
+        ta.value = (ta.value || '') + b.dataset.sym;
+        ta.focus(); app.state.whyPicked = ta.value; saveProbState();
       });
 
       document.addEventListener('selectionchange', () => {
         const sel = window.getSelection();
-        const ok = sel && !sel.isCollapsed && sel.toString().trim() && !app.penOn;
-        $('floatingHlBar').classList.toggle('hidden', !ok);
+        $('floatingHlBar').classList.toggle('hidden', !(sel && !sel.isCollapsed && sel.toString().trim() && !app.penOn));
       });
       document.querySelectorAll('.float-hl-btn').forEach(b => b.onclick = () => applySelectionHighlight(b.dataset.floathl));
 
       document.body.addEventListener('click', (e) => {
         const chBtn = e.target.closest('.choice-btn');
-        if (chBtn && !app.penOn) {
-          app.state.picked = Number(chBtn.dataset.choice);
-          saveProbState(); renderProblem(); return;
-        }
+        if (chBtn && !app.penOn) { app.state.picked = Number(chBtn.dataset.choice); saveProbState(); renderProblem(); return; }
         const jumpBtn = e.target.closest('.jump-tab-btn');
         if (jumpBtn) { switchRightTab(jumpBtn.dataset.jumptab); return; }
         const delHl = e.target.closest('[data-delhl]');
-        if (delHl) {
-          app.state.highlights = app.state.highlights.filter(h => h.id !== delHl.dataset.delhl);
-          saveProbState(); renderProblem(); return;
-        }
+        if (delHl) { app.state.highlights = app.state.highlights.filter(h => h.id !== delHl.dataset.delhl); saveProbState(); renderProblem(); return; }
         const mark = e.target.closest('.ch-mark');
-        if (mark && !app.penOn) {
-          app.state.highlights = app.state.highlights.filter(h => h.id !== mark.dataset.hlid);
-          saveProbState(); renderProblem(); return;
-        }
+        if (mark && !app.penOn) { app.state.highlights = app.state.highlights.filter(h => h.id !== mark.dataset.hlid); saveProbState(); renderProblem(); return; }
         const closeM = e.target.closest('[data-closemodal]');
         if (closeM) { $(closeM.dataset.closemodal).classList.add('hidden'); return; }
         const loadB = e.target.closest('.load-book-btn');
         if (loadB) { loadBookFromData(loadB.dataset.loadbook); return; }
         const pickC = e.target.closest('.pick-chap-btn');
-        if (pickC) {
-          app.curChapIdx = Number(pickC.dataset.pickchap);
-          app.curProbIdx = 0;
-          $('libraryModal').classList.add('hidden');
-          renderProblem(); return;
-        }
+        if (pickC) { app.curChapIdx = Number(pickC.dataset.pickchap); app.curProbIdx = 0; $('libraryModal').classList.add('hidden'); renderProblem(); return; }
         const delW = e.target.closest('[data-delwrong]');
-        if (delW) {
-          const list = getWrongList(); list.splice(Number(delW.dataset.delwrong), 1);
-          localStorage.setItem('churi_wrong_list', JSON.stringify(list)); renderTab4(); return;
-        }
+        if (delW) { const list = getWrongList(); list.splice(Number(delW.dataset.delwrong), 1); localStorage.setItem('churi_wrong_list', JSON.stringify(list)); renderWrongList(); return; }
       });
 
       document.querySelectorAll('.right-tab-btn').forEach(b => b.onclick = () => switchRightTab(b.dataset.righttab));
       $('checkAnswerBtn').onclick = () => { app.state.graded = true; saveProbState(); renderProblem(); };
-      $('addWrongBtn').onclick = addWrongCurrent;
+      $('addWrongBtn').onclick = () => { addWrongCurrent('오답'); toast('🔖 오답노트에 저장되었습니다.'); };
       $('submitAiBtn').onclick = callGeminiVerify;
-      $('copyPromptBtn').onclick = () => {
-        navigator.clipboard?.writeText(buildVerifyPrompt()).then(() => toast('📋 사고추적 프롬프트가 복사되었습니다!'));
-      };
+      $('copyPromptBtn').onclick = () => navigator.clipboard?.writeText(buildVerifyPrompt()).then(() => toast('📋 사고추적 프롬프트가 복사되었습니다!'));
       $('openPasteJsonBtn').onclick = () => $('pasteJsonModal').classList.remove('hidden');
       $('applyJsonBtn').onclick = () => {
         try {
           const raw = $('pasteJsonTextarea').value.trim();
-          const parsed = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
-          app.state.aiVerify = parsed; saveProbState();
-          $('pasteJsonModal').classList.add('hidden');
+          app.state.aiVerify = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+          saveProbState(); $('pasteJsonModal').classList.add('hidden');
           renderTab2(); renderTab3(); switchRightTab('tab2Verify');
-          toast('✅ AI 사고추적 결과가 반영되었습니다!');
+          toast('✨ AI 사고추적 결과가 반영되었습니다!');
         } catch (err) { toast('JSON 형식을 확인해 주세요.', 'error'); }
       };
 
       $('openLibraryBtn').onclick = () => { renderChapterGrid(''); $('libraryModal').classList.remove('hidden'); };
       $('chapterSearchInput').oninput = (e) => renderChapterGrid(e.target.value);
       $('localJsonInput').onchange = async (e) => {
-        const f = e.target.files?.[0];
-        if (!f) return;
-        try {
-          const json = JSON.parse(await f.text());
-          applyLoadedBook(json);
-          toast(`✅ ${f.name} 로드 완료!`);
-        } catch (err) { toast('JSON 파일을 읽을 수 없습니다.', 'error'); }
+        const f = e.target.files?.[0]; if (!f) return;
+        try { applyLoadedBook(JSON.parse(await f.text())); toast(`✅ ${f.name} 로드 완료!`); } catch (err) { toast('JSON 오류', 'error'); }
       };
-      $('pdfConvertInput').onchange = (e) => {
-        const f = e.target.files?.[0];
-        if (f) { convertPdfToLeetJson(f); e.target.value = ''; }
-      };
+      $('pdfConvertInput').onchange = (e) => { const f = e.target.files?.[0]; if (f) { convertPdfToLeetJson(f); e.target.value = ''; } };
 
       $('openSettingsBtn').onclick = () => $('settingsModal').classList.remove('hidden');
       $('saveApiBtn').onclick = () => {
-        app.apiKey = $('apiKeyInput').value.trim();
-        app.apiModel = $('modelSelect').value;
-        localStorage.setItem('churi_gemini_key', app.apiKey);
-        localStorage.setItem('churi_gemini_model', app.apiModel);
-        $('apiReadyDot').classList.toggle('hidden', !app.apiKey);
-        $('settingsModal').classList.add('hidden');
+        app.apiKey = $('apiKeyInput').value.trim(); app.apiModel = $('modelSelect').value;
+        localStorage.setItem('churi_gemini_key', app.apiKey); localStorage.setItem('churi_gemini_model', app.apiModel);
+        $('apiReadyDot').classList.toggle('hidden', !app.apiKey); $('settingsModal').classList.add('hidden');
         toast('✅ API 설정이 저장되었습니다.');
       };
       $('exportWrongBtn').onclick = () => {
         const blob = new Blob([JSON.stringify(getWrongList(), null, 2)], { type: 'application/json' });
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'churi_wrong_notes.json'; a.click();
       };
-
-      window.addEventListener('resize', () => {
-        app.surfaces.problem?.sync();
-        app.surfaces.note?.sync();
-      });
+      window.addEventListener('resize', () => { app.surfaces.problem?.sync(); app.surfaces.note?.sync(); });
     }
 
-    function unlock() {
-      $('authGate').classList.add('hidden');
-      $('appShell').classList.remove('hidden');
-      initApp();
-    }
-    if (localStorage.getItem('churi_session') === ALLOWED_HASH || sessionStorage.getItem('churi_session') === ALLOWED_HASH) {
-      unlock();
-    } else {
+    function unlock() { $('authGate').classList.add('hidden'); $('appShell').classList.remove('hidden'); initApp(); }
+    if (localStorage.getItem('churi_session') === ALLOWED_HASH || sessionStorage.getItem('churi_session') === ALLOWED_HASH) unlock();
+    else {
       $('loginForm').onsubmit = (e) => {
         e.preventDefault();
-        const id = $('loginId').value.trim(), pw = $('loginPw').value;
-        if (id === ALLOWED_ID && sha256(pw) === ALLOWED_HASH) {
+        if ($('loginId').value.trim() === ALLOWED_ID && sha256($('loginPw').value) === ALLOWED_HASH) {
           ($('loginRemember').checked ? localStorage : sessionStorage).setItem('churi_session', ALLOWED_HASH);
           unlock();
-        } else {
-          $('loginError').textContent = '아이디 또는 비밀번호가 일치하지 않습니다.';
-          $('loginError').classList.remove('hidden');
-        }
+        } else { $('loginError').textContent = '아이디 또는 비밀번호가 일치하지 않습니다.'; $('loginError').classList.remove('hidden'); }
       };
     }
-    $('logoutBtn').onclick = () => {
-      localStorage.removeItem('churi_session'); sessionStorage.removeItem('churi_session'); location.reload();
-    };
+    $('logoutBtn').onclick = () => { localStorage.removeItem('churi_session'); sessionStorage.removeItem('churi_session'); location.reload(); };
   })();
   </script>
 </body>
