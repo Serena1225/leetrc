@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET 추리논증 · 로직 아레나 v14</title>
+  <title>LEET 추리논증 · 로직 아레나 v15</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -59,14 +59,16 @@
 
     /* Ink Canvases */
     .ink-base-canvas, .ink-live-canvas {
-      position: absolute; inset: 0; width: 100%; height: 100%;
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      width: 100%; height: 100%; margin: 0 !important;
       pointer-events: none; touch-action: auto;
     }
     #penCanvas { z-index: 25; }
     #penLiveCanvas { z-index: 26; }
     #noteCanvas { z-index: 10; }
     #noteLiveCanvas { z-index: 11; }
-    .ink-live-canvas.drawing-active { pointer-events: auto; cursor: crosshair; touch-action: none !important; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .ink-live-canvas.drawing-active { pointer-events: auto; cursor: crosshair; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .ink-live-canvas.drawing-active.finger-draw { touch-action: none !important; }
     .pen-active-wrap { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }
 
     #noteCanvasWrap {
@@ -172,7 +174,7 @@
           <button id="prevProbBtn" type="button" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold text-stone-700">이전</button>
           <button id="probCounterBtn" type="button" class="px-2.5 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 border border-forest-200 text-xs font-extrabold text-forest-900 transition" title="문항 번호로 바로 이동"><span id="probCounterLabel">1 / 1</span> ▾</button>
           <button id="nextProbBtn" type="button" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold text-stone-700">다음</button>
-          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200 shrink-0">추리논증 v14</span>
+          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200 shrink-0">추리논증 v15</span>
           <span id="headerProbTitle" class="hidden sm:inline text-xs font-bold text-stone-500 truncate max-w-xs ml-1">로직 아레나 데모</span>
           <button id="toggleConceptBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-forest-50 border border-forest-200 text-forest-800 text-[11px] font-bold">원리</button>
         </div>
@@ -1561,6 +1563,7 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
     /* ==================== EVENTS ==================== */
     function updatePenUI() {
       $('penLiveCanvas').classList.toggle('drawing-active', app.penOn);
+      $('penLiveCanvas').classList.toggle('finger-draw', app.penOn && !app.stylusOnly);
       $('problemPaper').classList.toggle('pen-active-wrap', app.penOn);
       $('penStatusHint').classList.toggle('hidden', !app.penOn);
       $('penModeBtn').textContent = app.penOn ? '✒️ 선지·지문 필기 ON' : '✒️ 선지·지문 필기 OFF';
@@ -1650,7 +1653,7 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
       $('penUndoBtn').onclick = () => app.surfaces.problem?.undo();
       $('penEraserBtn').onclick = () => { app.penEraser = !app.penEraser; app.penOn = true; updatePenUI(); };
       $('penClearBtn').onclick = () => app.surfaces.problem?.clear();
-      $('stylusOnlyBtn').onclick = () => { app.stylusOnly = !app.stylusOnly; $('stylusOnlyBtn').textContent = app.stylusOnly ? '펜전용 ON' : '손가락 허용'; };
+      $('stylusOnlyBtn').onclick = () => { app.stylusOnly = !app.stylusOnly; $('stylusOnlyBtn').textContent = app.stylusOnly ? '펜전용 ON' : '손가락 허용'; updatePenUI(); };
       $('clearHighlightsBtn').onclick = () => { app.state.highlights = []; saveProbState(); renderProblem(); };
 
       document.querySelectorAll('.note-color-btn').forEach(b => b.onclick = () => { app.noteColor = b.dataset.notecolor; });
