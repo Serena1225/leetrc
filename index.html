@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET 추리논증 · 로직 아레나</title>
+  <title>LEET 추리논증 · 로직 아레나 v14</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -170,8 +170,9 @@
       <header class="shrink-0 bg-cream-50 border-b border-cream-200 px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 z-20">
         <div class="flex items-center gap-2 min-w-0">
           <button id="prevProbBtn" type="button" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold text-stone-700">이전</button>
-          <span id="probCounterLabel" class="text-xs font-extrabold text-forest-900 px-1">1 / 1</span>
+          <button id="probCounterBtn" type="button" class="px-2.5 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 border border-forest-200 text-xs font-extrabold text-forest-900 transition" title="문항 번호로 바로 이동"><span id="probCounterLabel">1 / 1</span> ▾</button>
           <button id="nextProbBtn" type="button" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold text-stone-700">다음</button>
+          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200 shrink-0">추리논증 v14</span>
           <span id="headerProbTitle" class="hidden sm:inline text-xs font-bold text-stone-500 truncate max-w-xs ml-1">로직 아레나 데모</span>
           <button id="toggleConceptBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-forest-50 border border-forest-200 text-forest-800 text-[11px] font-bold">원리</button>
         </div>
@@ -185,6 +186,7 @@
           </div>
           <button id="twoChoice30Btn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-xs font-extrabold">⏱️ 2지선다 30초</button>
           <button id="passProbBtn" type="button" class="px-2.5 py-1 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-extrabold">★ 패스</button>
+          <button id="openBulkAnsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white hover:bg-sage-100 border border-stone-300 text-stone-700 text-xs font-extrabold" title="PDF 변환 기출 등에 정답 일괄 입력">🔑 정답입력</button>
           <button id="checkAnswerBtn" type="button" class="px-3 py-1 rounded-lg bg-forest-700 hover:bg-forest-800 text-white text-xs font-extrabold">채점</button>
           <button id="submitAiBtn" type="button" class="px-3 py-1 rounded-lg bg-forest-900 hover:bg-forest-950 text-amber-300 text-xs font-extrabold shadow-xs">✨ AI 사고추적</button>
         </div>
@@ -193,6 +195,15 @@
       <!-- Visual Pace Progress Bar (Green -> Amber at 40s -> Rose at 180s) -->
       <div class="shrink-0 h-1 bg-cream-200 w-full overflow-hidden">
         <div id="paceBarFill" class="h-full bg-forest-600 transition-all duration-500" style="width: 0%;"></div>
+      </div>
+
+      <!-- Collapsible Problem Jump Grid -->
+      <div id="probJumpBar" class="hidden shrink-0 bg-white border-b border-cream-200 px-4 py-2.5 max-h-36 overflow-y-auto shadow-xs z-20">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-extrabold text-forest-900">🔢 문항 번호 바로가기 (초록:정답 · 빨강:오답 · 노랑:패스 · 연초록:선택)</span>
+          <button id="closeJumpBarBtn" type="button" class="text-[11px] font-bold text-stone-400 hover:text-stone-700">닫기 ✕</button>
+        </div>
+        <div id="probJumpGrid" class="flex flex-wrap gap-1.5"></div>
       </div>
 
       <!-- Dynamic Drill Alert -->
@@ -336,7 +347,19 @@
       <!-- ==================== STAGE 3: WRONG & PASS ARCHIVE ==================== -->
       <main id="stageWrong" class="stage-panel hidden flex-1 overflow-y-auto smooth-scroll p-4 sm:p-6 pb-24">
         <div class="max-w-4xl mx-auto space-y-4">
-          <div class="flex items-center justify-between">
+          <!-- Cumulative Trap Pattern Dashboard -->
+          <div class="bg-white rounded-3xl border border-cream-200 p-5 space-y-3 shadow-2xs">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-extrabold text-forest-950">🎯 나의 착각 패턴 누적 리포트</h2>
+                <p class="text-[11px] text-stone-500">AI 사고추적을 실행한 모든 문항에서 내가 반복해서 걸리는 함정을 자동 집계합니다.</p>
+              </div>
+              <span id="trapTotalBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-forest-50 text-forest-800 border border-forest-200">누적 0건</span>
+            </div>
+            <div id="trapStatsBox" class="space-y-2"></div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
             <h2 class="text-base font-extrabold text-forest-950">🔖 저장된 오답 · ★ 패스 문항 아카이브</h2>
             <button id="exportWrongBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-forest-800 text-white text-xs font-extrabold">⬇️ 백업 JSON</button>
           </div>
@@ -439,10 +462,13 @@
         <div>
           <label class="block font-bold text-stone-700 mb-1">호출 모델</label>
           <select id="modelSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs">
-            <option value="gemini-2.5-flash">gemini-2.5-flash (빠름 · 추천)</option>
-            <option value="gemini-2.5-pro">gemini-2.5-pro (초정밀 논리)</option>
-            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (초고속 · 경량)</option>
+            <option value="auto">자동 감지 (내 API 키 최신 Flash/Lite 자동 연결 · 추천)</option>
+            <option value="gemini-3-flash-preview">gemini-3-flash-preview (Gemini 3 Flash)</option>
+            <option value="gemini-3.1-flash-lite-preview">gemini-3.1-flash-lite-preview (Gemini 3.1 Flash-Lite)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
           </select>
+          <p class="text-[11px] text-stone-500 mt-1">※ '자동 감지'를 선택하면 API 키에서 사용 가능한 최신 모델을 자동으로 찾아 연결하므로 404 오류가 나지 않습니다.</p>
         </div>
         <button id="saveApiBtn" type="button" class="w-full py-2.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-white font-extrabold">저장하기</button>
       </div>
@@ -462,6 +488,26 @@
         <div class="flex justify-end gap-2">
           <button data-closemodal="pasteJsonModal" type="button" class="px-4 py-2 rounded-xl bg-stone-100 text-stone-700 text-xs font-bold">취소</button>
           <button id="applyJsonBtn" type="button" class="px-5 py-2 rounded-xl bg-forest-800 text-white text-xs font-extrabold">반영하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal D: Bulk Answer Key Input -->
+  <div id="bulkAnswerModal" class="hidden fixed inset-0 z-50 bg-forest-950/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-forest-900 text-white flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-amber-300">🔑 현재 챕터 정답 일괄 입력</h3>
+        <button data-closemodal="bulkAnswerModal" type="button" class="w-8 h-8 rounded-full hover:bg-white/10 text-forest-200 font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <p class="text-stone-600 leading-relaxed">PDF에서 변환한 기출처럼 정답이 비어 있는 경우, <b>1~5 숫자나 ①~⑤ 기호</b>를 순서대로 붙여넣으면 현재 챕터의 모든 문항에 정답이 자동 등록·저장됩니다.</p>
+        <textarea id="bulkAnswerInput" rows="4" placeholder="예: 35124 21453 12345... 또는 ③⑤①②④..."
+          class="w-full rounded-xl border border-stone-300 p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-forest-600"></textarea>
+        <div id="bulkAnswerPreview" class="text-[11px] font-bold text-forest-800">인식된 정답: 0개</div>
+        <div class="flex justify-end gap-2">
+          <button data-closemodal="bulkAnswerModal" type="button" class="px-4 py-2 rounded-xl bg-stone-100 text-stone-700 text-xs font-bold">취소</button>
+          <button id="applyBulkAnsBtn" type="button" class="px-5 py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-extrabold">정답 적용하기</button>
         </div>
       </div>
     </div>
@@ -560,7 +606,7 @@
       twoChoiceHandle: null,
       twoChoiceLeft: 0,
       apiKey: localStorage.getItem('churi_gemini_key') || localStorage.getItem('rt_gemini_key') || '',
-      apiModel: ((localStorage.getItem('churi_gemini_model') || '').startsWith('gemini-2.0') ? 'gemini-2.5-flash' : (localStorage.getItem('churi_gemini_model') || 'gemini-2.5-flash')),
+      apiModel: (['', 'gemini-2.0-flash', 'gemini-2.5-pro'].includes(localStorage.getItem('churi_gemini_model') || '') ? 'auto' : localStorage.getItem('churi_gemini_model')),
       surfaces: {},
       state: null
     };
@@ -850,9 +896,50 @@
       el.innerHTML = html;
     }
 
-    function renderProblem() {
+    function goToProblem(newIdx) {
+      const len = (curChapter().problems || []).length;
+      if (newIdx < 0 || newIdx >= len) return;
+      app.curProbIdx = newIdx;
+      app.timerSec = 0;
+      $('timerDisplay').textContent = '00:00';
+      updatePaceBar();
       stopTwoChoiceTimer();
       $('drillAlertBanner').classList.add('hidden');
+      renderProblem();
+      renderJumpGrid();
+    }
+
+    function renderJumpGrid() {
+      const probs = curChapter().problems || [];
+      const wrongMap = new Map(getWrongList().map(w => [w.id, w.tag]));
+      $('probJumpGrid').innerHTML = probs.map((p, idx) => {
+        const st = loadProbState(p.id);
+        const isCur = idx === app.curProbIdx;
+        let cls = 'bg-cream-50 border-stone-200 text-stone-700 hover:bg-sage-100';
+        if (isCur) cls = 'bg-forest-900 border-forest-900 text-amber-300 ring-2 ring-forest-400';
+        else if (st.graded && p.answer) {
+          cls = (st.picked === p.answer) ? 'bg-forest-100 border-forest-400 text-forest-900' : 'bg-rose-100 border-rose-300 text-rose-800';
+        } else if (wrongMap.get(p.id) === '패스') {
+          cls = 'bg-amber-100 border-amber-300 text-amber-900';
+        } else if (st.picked) {
+          cls = 'bg-sage-200 border-sage-400 text-forest-900';
+        }
+        return `<button type="button" data-jumpprob="${idx}" class="jump-prob-btn min-w-[32px] h-7 px-1.5 rounded-lg border text-[11px] font-extrabold transition ${cls}">${esc(p.num || (idx + 1))}</button>`;
+      }).join('');
+    }
+
+    function applySavedBulkAnswers(ch) {
+      if (!ch || !ch.problems) return;
+      try {
+        const raw = localStorage.getItem('churi_ans_' + (app.bookTitle || '') + '_' + (ch.id || ''));
+        if (!raw) return;
+        const arr = JSON.parse(raw);
+        ch.problems.forEach((p, idx) => { if (arr[idx] >= 1 && arr[idx] <= 5) p.answer = arr[idx]; });
+      } catch (e) {}
+    }
+
+    function renderProblem() {
+      applySavedBulkAnswers(curChapter());
       const ch = curChapter();
       const p = curProblem();
       app.state = loadProbState(p.id);
@@ -1010,6 +1097,45 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
 }`;
     }
 
+    let cachedDiscoveredModels = null;
+    async function getCandidateModels() {
+      const key = (app.apiKey || '').trim();
+      const pref = app.apiModel || 'auto';
+      const fallbackList = ['gemini-3-flash-preview', 'gemini-3.1-flash-lite-preview', 'gemini-3.0-flash-lite', 'gemini-3-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+      if (!cachedDiscoveredModels && key) {
+        try {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+          if (r.ok) {
+            const j = await r.json();
+            const valid = (j.models || [])
+              .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+              .map(m => (m.name || '').replace(/^models\//, ''))
+              .filter(n => n.startsWith('gemini-') && !n.includes('embedding') && !n.includes('tts') && !n.includes('image') && !n.includes('audio'));
+            // Sort: prefer gemini-3 / 4 flash & flash-lite first, then 2.5 flash
+            valid.sort((a, b) => {
+              const score = (n) => {
+                let s = 0;
+                if (/gemini-[43]/.test(n)) s += 100;
+                else if (/gemini-2\.5/.test(n)) s += 50;
+                if (n.includes('flash-lite')) s += 30;
+                else if (n.includes('flash')) s += 25;
+                else if (n.includes('pro')) s += 10;
+                if (n.includes('latest')) s += 5;
+                return s;
+              };
+              return score(b) - score(a);
+            });
+            if (valid.length) cachedDiscoveredModels = valid;
+          }
+        } catch (e) {}
+      }
+      const list = [];
+      if (pref && pref !== 'auto') list.push(pref);
+      if (cachedDiscoveredModels) list.push(...cachedDiscoveredModels);
+      list.push(...fallbackList);
+      return [...new Set(list)].slice(0, 6);
+    }
+
     async function callGeminiVerify() {
       if (!app.apiKey) {
         toast('⚙️ 설정에서 Gemini API 키를 먼저 등록하거나 [📋 프롬프트 복사]를 이용해 주세요.', 'warn');
@@ -1025,7 +1151,7 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
           const m = notePng.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
           if (m) parts.push({ inlineData: { mimeType: m[1], data: m[2] } });
         }
-        const candidates = [...new Set([app.apiModel || 'gemini-2.5-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro'])].filter(m => !m.startsWith('gemini-2.0'));
+        const candidates = await getCandidateModels();
         let lastErr = '', data = null;
         for (const model of candidates) {
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(app.apiKey.trim())}`;
@@ -1138,16 +1264,58 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
       localStorage.setItem('churi_wrong_list', JSON.stringify(list));
       renderWrongList();
     }
+    function renderTrapStats() {
+      const counts = {};
+      let total = 0;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith('churi_st_')) continue;
+        try {
+          const st = JSON.parse(localStorage.getItem(k) || '{}');
+          const pat = st?.aiVerify?.trapPattern;
+          if (pat && pat !== '완벽 일치' && pat !== '분석 완료') {
+            counts[pat] = (counts[pat] || 0) + 1;
+            total++;
+          }
+        } catch (e) {}
+      }
+      $('trapTotalBadge').textContent = `누적 ${total}건`;
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      if (!sorted.length) {
+        $('trapStatsBox').innerHTML = '<p class="text-xs text-stone-400 py-2">아직 AI 사고추적에서 집계된 착각 패턴이 없습니다. 문항을 풀고 [✨ AI 사고추적]을 실행해 보세요.</p>';
+        return;
+      }
+      const maxVal = sorted[0][1];
+      $('trapStatsBox').innerHTML = sorted.slice(0, 6).map(([pat, cnt], i) => {
+        const pct = Math.max(12, Math.round((cnt / maxVal) * 100));
+        return `<div class="space-y-1">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-extrabold text-stone-800">${i + 1}. ${esc(pat)}</span>
+            <span class="font-extrabold text-forest-800">${cnt}회</span>
+          </div>
+          <div class="h-2 rounded-full bg-cream-100 overflow-hidden">
+            <div class="h-full rounded-full ${i === 0 ? 'bg-rose-500' : i === 1 ? 'bg-amber-500' : 'bg-forest-600'}" style="width:${pct}%"></div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
     function renderWrongList() {
+      renderTrapStats();
       const list = getWrongList();
       $('wrongList').innerHTML = list.length ? list.map((w, idx) => `
-        <div class="rounded-2xl border border-cream-200 bg-white p-4 text-xs space-y-1.5 shadow-2xs">
-          <div class="flex items-center justify-between">
-            <span class="font-extrabold text-forest-900">${w.tag === '패스' ? '★ 패스 · ' : '🔖 오답 · '}${esc(w.chap)} · 문${esc(w.num)}</span>
-            <button type="button" data-delwrong="${idx}" class="text-stone-400 hover:text-rose-600 font-bold">삭제</button>
+        <div class="rounded-2xl border border-cream-200 bg-white p-4 text-xs space-y-2 shadow-2xs flex flex-col justify-between">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-forest-900">${w.tag === '패스' ? '★ 패스 · ' : '🔖 오답 · '}${esc(w.chap)} · 문${esc(w.num)}</span>
+              <button type="button" data-delwrong="${idx}" class="text-stone-400 hover:text-rose-600 font-bold">삭제</button>
+            </div>
+            <div class="text-stone-800 font-semibold line-clamp-2">${esc(w.stem)}</div>
+            ${w.note ? `<div class="text-stone-500 text-[11px] bg-cream-50 p-2 rounded-lg">${esc(w.note)}</div>` : ''}
           </div>
-          <div class="text-stone-800 font-semibold line-clamp-2">${esc(w.stem)}</div>
-          ${w.note ? `<div class="text-stone-500 text-[11px] bg-cream-50 p-2 rounded-lg">${esc(w.note)}</div>` : ''}
+          <div class="pt-2 border-t border-cream-100 flex justify-end">
+            <button type="button" data-gowrong="${esc(w.id)}" data-gowrongbook="${esc(w.book || '')}" class="go-wrong-btn px-3 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 text-forest-900 border border-forest-200 text-[11px] font-extrabold transition">바로 풀기 →</button>
+          </div>
         </div>
       `).join('') : '<p class="text-xs text-stone-400 text-center py-8 col-span-2">저장된 오답·패스 문항이 없습니다.</p>';
     }
@@ -1235,7 +1403,7 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
           const b64 = c.toDataURL('image/jpeg', 0.82).split(',')[1];
           parts.push({ inlineData: { mimeType: 'image/jpeg', data: b64 } });
         }
-        const candidates = [...new Set([app.apiModel || 'gemini-2.5-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro'])].filter(m => !m.startsWith('gemini-2.0'));
+        const candidates = await getCandidateModels();
         let data = null;
         for (const model of candidates) {
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(app.apiKey.trim())}`;
@@ -1434,16 +1602,17 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
       };
       $('closeScratchBtn').onclick = () => $('scratchDrawer').classList.add('hidden');
 
-      $('prevProbBtn').onclick = () => { if (app.curProbIdx > 0) { app.curProbIdx--; app.timerSec = 0; $('timerDisplay').textContent = '00:00'; updatePaceBar(); renderProblem(); } };
-      $('nextProbBtn').onclick = () => { const len = (curChapter().problems || []).length; if (app.curProbIdx + 1 < len) { app.curProbIdx++; app.timerSec = 0; $('timerDisplay').textContent = '00:00'; updatePaceBar(); renderProblem(); } };
+      $('prevProbBtn').onclick = () => goToProblem(app.curProbIdx - 1);
+      $('nextProbBtn').onclick = () => goToProblem(app.curProbIdx + 1);
+      $('probCounterBtn').onclick = () => { renderJumpGrid(); $('probJumpBar').classList.toggle('hidden'); };
+      $('closeJumpBarBtn').onclick = () => $('probJumpBar').classList.add('hidden');
       $('toggleConceptBtn').onclick = () => $('conceptBox').classList.toggle('hidden');
 
       $('twoChoice30Btn').onclick = startTwoChoiceTimer;
       $('passProbBtn').onclick = () => {
         addWrongCurrent('패스');
         toast('★ 패스 목록에 저장하고 다음 문항으로 이동합니다.');
-        const len = (curChapter().problems || []).length;
-        if (app.curProbIdx + 1 < len) { app.curProbIdx++; app.timerSec = 0; $('timerDisplay').textContent = '00:00'; updatePaceBar(); renderProblem(); }
+        goToProblem(app.curProbIdx + 1);
       };
 
       const applyZoom = () => { $('zoomLabel').textContent = app.zoom + '%'; $('problemPaper').style.fontSize = (app.zoom / 100) + 'em'; setTimeout(() => app.surfaces.problem?.sync(), 50); };
@@ -1532,11 +1701,57 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
         }
         const pickC = e.target.closest('.pick-chap-btn');
         if (pickC) { app.curChapIdx = Number(pickC.dataset.pickchap); app.curProbIdx = 0; $('libraryModal').classList.add('hidden'); switchStage('stageArena'); renderProblem(); return; }
+        const jumpP = e.target.closest('.jump-prob-btn');
+        if (jumpP) { goToProblem(Number(jumpP.dataset.jumpprob)); return; }
+        const goW = e.target.closest('.go-wrong-btn');
+        if (goW) {
+          const targetId = goW.dataset.gowrong;
+          let found = false;
+          for (let ci = 0; ci < app.chapters.length; ci++) {
+            const pi = (app.chapters[ci].problems || []).findIndex(x => x.id === targetId);
+            if (pi !== -1) {
+              app.curChapIdx = ci;
+              switchStage('stageArena');
+              goToProblem(pi);
+              found = true; break;
+            }
+          }
+          if (!found) toast(`현재 열려 있지 않은 교재(${goW.dataset.gowrongbook || '다른 파일'})의 문항입니다. 해당 교재를 먼저 열어주세요.`, 'warn');
+          return;
+        }
         const delW = e.target.closest('[data-delwrong]');
         if (delW) { const list = getWrongList(); list.splice(Number(delW.dataset.delwrong), 1); localStorage.setItem('churi_wrong_list', JSON.stringify(list)); renderWrongList(); return; }
       });
 
-      $('checkAnswerBtn').onclick = () => { app.state.graded = true; saveProbState(); renderProblem(); };
+      $('checkAnswerBtn').onclick = () => { app.state.graded = true; saveProbState(); renderProblem(); renderJumpGrid(); };
+      function parseBulkAnswers(str) {
+        const map = { '①':1, '②':2, '③':3, '④':4, '⑤':5 };
+        const res = [];
+        for (const ch of (str || '')) {
+          if (map[ch]) res.push(map[ch]);
+          else if (ch >= '1' && ch <= '5') res.push(Number(ch));
+        }
+        return res;
+      }
+      $('openBulkAnsBtn').onclick = () => {
+        $('bulkAnswerInput').value = '';
+        $('bulkAnswerPreview').textContent = `인식된 정답: 0개 (현재 챕터 총 ${(curChapter().problems || []).length}문항)`;
+        $('bulkAnswerModal').classList.remove('hidden');
+      };
+      $('bulkAnswerInput').oninput = (e) => {
+        const arr = parseBulkAnswers(e.target.value);
+        $('bulkAnswerPreview').textContent = `인식된 정답: ${arr.length}개 (현재 챕터 총 ${(curChapter().problems || []).length}문항)`;
+      };
+      $('applyBulkAnsBtn').onclick = () => {
+        const arr = parseBulkAnswers($('bulkAnswerInput').value);
+        const ch = curChapter();
+        if (!arr.length) { toast('1~5 숫자 또는 ①~⑤ 기호를 입력해 주세요.', 'warn'); return; }
+        (ch.problems || []).forEach((p, idx) => { if (arr[idx]) p.answer = arr[idx]; });
+        try { localStorage.setItem('churi_ans_' + (app.bookTitle || '') + '_' + (ch.id || ''), JSON.stringify(arr)); } catch (e) {}
+        $('bulkAnswerModal').classList.add('hidden');
+        renderProblem(); renderJumpGrid();
+        toast(`✅ ${Math.min(arr.length, (ch.problems || []).length)}개 문항의 정답이 등록되었습니다!`);
+      };
       $('addWrongBtn').onclick = () => { addWrongCurrent('오답'); toast('🔖 오답노트에 저장되었습니다.'); };
       $('submitAiBtn').onclick = callGeminiVerify;
       $('copyPromptBtn').onclick = () => navigator.clipboard?.writeText(buildVerifyPrompt()).then(() => toast('📋 사고추적 프롬프트가 복사되었습니다!'));
@@ -1566,7 +1781,7 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
 
       $('openSettingsBtn').onclick = () => $('settingsModal').classList.remove('hidden');
       $('saveApiBtn').onclick = () => {
-        app.apiKey = $('apiKeyInput').value.trim(); app.apiModel = $('modelSelect').value;
+        app.apiKey = $('apiKeyInput').value.trim(); app.apiModel = $('modelSelect').value; cachedDiscoveredModels = null;
         localStorage.setItem('churi_gemini_key', app.apiKey); localStorage.setItem('churi_gemini_model', app.apiModel);
         $('apiReadyDot').classList.toggle('hidden', !app.apiKey); $('settingsModal').classList.add('hidden');
         toast('✅ API 설정이 저장되었습니다.');
