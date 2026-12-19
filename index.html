@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET 추리논증 · 로직 아레나 v20.0</title>
+  <title>LEET 추리논증 · 로직 아레나 v21.0</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -183,7 +183,7 @@
           <button id="prevProbBtn" type="button" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold text-stone-700">이전</button>
           <button id="probCounterBtn" type="button" class="px-2.5 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 border border-forest-200 text-xs font-extrabold text-forest-900 transition" title="문항 번호로 바로 이동"><span id="probCounterLabel">1 / 1</span> ▾</button>
           <button id="nextProbBtn" type="button" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold text-stone-700">다음</button>
-          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200 shrink-0">추리논증 v20.0</span>
+          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200 shrink-0">추리논증 v21.0</span>
           <span id="headerProbTitle" class="hidden sm:inline text-xs font-bold text-stone-500 truncate max-w-xs ml-1">로직 아레나 데모</span>
           <button id="toggleConceptBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-forest-50 border border-forest-200 text-forest-800 text-[11px] font-bold">원리</button>
         </div>
@@ -248,13 +248,13 @@
         </div>
 
         <!-- Full-Width Centered Editorial Problem Sheet -->
-        <div id="leftScrollArea" class="flex-1 overflow-y-auto overflow-x-hidden smooth-scroll p-4 sm:p-6 pb-28">
-          <div class="max-w-4xl mx-auto space-y-4">
+        <div id="leftScrollArea" class="flex-1 overflow-y-auto overflow-x-hidden smooth-scroll p-2.5 sm:p-4 pb-28">
+          <div class="w-full max-w-none space-y-3">
             <div id="gradeBanner" class="hidden rounded-2xl p-3.5 text-xs font-extrabold border"></div>
             <div id="conceptBox" class="hidden bg-forest-50 border border-forest-200 rounded-2xl p-4 text-xs sm:text-sm leading-relaxed text-forest-950 whitespace-pre-line"></div>
 
             <!-- Problem Paper with Full Ink Overlay -->
-            <div id="problemPaper" class="relative bg-white rounded-3xl border border-cream-200 shadow-sm p-5 sm:p-8 space-y-5">
+            <div id="problemPaper" class="relative bg-white rounded-2xl border border-cream-200 shadow-sm p-4 sm:p-6 space-y-4">
               <canvas id="penCanvas" class="ink-base-canvas"></canvas>
               <canvas id="penLiveCanvas" class="ink-live-canvas"></canvas>
 
@@ -276,10 +276,13 @@
                 <div id="probPassage" class="hl-target text-[15.5px] leading-[1.9] text-stone-800 whitespace-pre-line select-text" data-sec="passage"></div>
               </div>
 
-              <!-- <보기> -->
-              <div id="probBogiWrap" class="hidden rounded-2xl bg-cream-50 border border-cream-200 p-4 relative z-10">
-                <div class="text-[11px] font-extrabold text-forest-800 mb-1.5">&lt;보기&gt; / 판단 대상</div>
-                <div id="probBogi" class="hl-target text-[14.5px] leading-[1.85] text-stone-800 whitespace-pre-line select-text" data-sec="bogi"></div>
+              <!-- <보기> + Interactive ㄱ/ㄴ/ㄷ O·X Check -->
+              <div id="probBogiWrap" class="hidden rounded-2xl bg-cream-50 border border-cream-200 p-4 relative z-10 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="text-[11.5px] font-extrabold text-forest-800">&lt;보기&gt; / 판단 대상</div>
+                  <div id="bogiOxBar" class="flex flex-wrap items-center gap-1.5"></div>
+                </div>
+                <div id="probBogi" class="hl-target text-[15px] leading-[1.85] text-stone-800 whitespace-pre-line select-text" data-sec="bogi"></div>
               </div>
 
               <!-- Interactive Choice Triage Cards (❌ 소거 / 🔺 보류 / ⭕ 정답) -->
@@ -289,6 +292,18 @@
                   <span id="triageSummary" class="text-[11px] font-bold text-stone-500"></span>
                 </div>
                 <div id="probChoicesList" class="space-y-2"></div>
+                <!-- Always-clickable Explicit Answer Picker (works even when Pen mode is ON!) -->
+                <div id="explicitAnsBar" class="pt-3 mt-2 border-t border-cream-200 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-extrabold text-forest-900 mr-1">🎯 최종 정답 선택:</span>
+                    <button type="button" data-pickans="1" class="ans-pick-btn w-9 h-9 rounded-xl border border-stone-300 bg-white hover:bg-forest-50 text-sm font-extrabold text-stone-800 transition">①</button>
+                    <button type="button" data-pickans="2" class="ans-pick-btn w-9 h-9 rounded-xl border border-stone-300 bg-white hover:bg-forest-50 text-sm font-extrabold text-stone-800 transition">②</button>
+                    <button type="button" data-pickans="3" class="ans-pick-btn w-9 h-9 rounded-xl border border-stone-300 bg-white hover:bg-forest-50 text-sm font-extrabold text-stone-800 transition">③</button>
+                    <button type="button" data-pickans="4" class="ans-pick-btn w-9 h-9 rounded-xl border border-stone-300 bg-white hover:bg-forest-50 text-sm font-extrabold text-stone-800 transition">④</button>
+                    <button type="button" data-pickans="5" class="ans-pick-btn w-9 h-9 rounded-xl border border-stone-300 bg-white hover:bg-forest-50 text-sm font-extrabold text-stone-800 transition">⑤</button>
+                  </div>
+                  <button type="button" id="inlineCheckAnsBtn" class="px-4 py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-amber-300 text-xs font-extrabold shadow-xs">✅ 채점하기</button>
+                </div>
               </div>
             </div>
 
@@ -1159,8 +1174,21 @@
       if (p.passage) { $('probPassageWrap').classList.remove('hidden'); renderHighlightedText($('probPassage'), p.passage, 'passage'); }
       else $('probPassageWrap').classList.add('hidden');
 
-      if (p.bogi) { $('probBogiWrap').classList.remove('hidden'); renderHighlightedText($('probBogi'), p.bogi, 'bogi'); }
-      else $('probBogiWrap').classList.add('hidden');
+      if (p.bogi) {
+        $('probBogiWrap').classList.remove('hidden');
+        renderHighlightedText($('probBogi'), p.bogi, 'bogi');
+        // Detect ㄱ, ㄴ, ㄷ, ㄹ in bogi and render O/X toggle pills
+        const bogiKeys = ['ㄱ','ㄴ','ㄷ','ㄹ'].filter(k => new RegExp('(?:^|\n|\s)' + k + '\.').test(p.bogi));
+        const oxState = app.state.bogiOx || {};
+        $('bogiOxBar').innerHTML = bogiKeys.map(k => {
+          const val = oxState[k] || '';
+          const cls = val === 'O' ? 'bg-forest-700 text-white border-forest-800' : val === 'X' ? 'bg-rose-600 text-white border-rose-700' : 'bg-white text-stone-700 border-stone-300 hover:bg-sage-100';
+          return `<button type="button" data-bogiox="${k}" class="bogi-ox-btn px-2.5 py-1 rounded-lg border text-[11px] font-extrabold transition ${cls}">${k}: ${val || '?'}</button>`;
+        }).join('');
+      } else {
+        $('probBogiWrap').classList.add('hidden');
+        $('bogiOxBar').innerHTML = '';
+      }
 
       const cWrap = $('probChoicesWrap'), cList = $('probChoicesList');
       const triage = app.state.triage || {};
@@ -1197,6 +1225,21 @@
       } else cWrap.classList.add('hidden');
 
       $('triageSummary').textContent = `소거 ${elimCnt} · 보류 ${holdList.length}`;
+      document.querySelectorAll('.ans-pick-btn').forEach(b => {
+        const n = Number(b.dataset.pickans);
+        const isPicked = app.state.picked === n;
+        let cls = 'ans-pick-btn w-9 h-9 rounded-xl border text-sm font-extrabold transition ';
+        if (app.state.graded && p.answer) {
+          if (n === p.answer) cls += 'bg-forest-700 border-forest-800 text-white ring-2 ring-forest-300';
+          else if (isPicked) cls += 'bg-rose-600 border-rose-700 text-white';
+          else cls += 'border-stone-200 bg-white text-stone-400';
+        } else if (isPicked) {
+          cls += 'bg-forest-900 border-forest-900 text-amber-300 shadow-xs';
+        } else {
+          cls += 'border-stone-300 bg-white hover:bg-forest-50 text-stone-800';
+        }
+        b.className = cls;
+      });
       $('heldBadge').textContent = holdList.length ? `보류 선지: ${holdList.join(', ')}` : '보류 선지 없음';
 
       $('whyPickedInput').value = app.state.whyPicked || '';
@@ -2363,6 +2406,19 @@ ${focus ? `학생이 특히 분석을 요청한 대상: "${focus}"` : '이미지
           if (heldCount === 2 && !app.twoChoiceHandle) toast('⚖️ 2지선다 보류 2개 감지! 상단 [⏱️ 2지선다 30초]를 눌러보세요.');
           return;
         }
+        const bogiOxBtn = e.target.closest('.bogi-ox-btn');
+        if (bogiOxBtn) {
+          const k = bogiOxBtn.dataset.bogiox;
+          if (!app.state.bogiOx) app.state.bogiOx = {};
+          const cur = app.state.bogiOx[k] || '';
+          app.state.bogiOx[k] = cur === '' ? 'O' : cur === 'O' ? 'X' : '';
+          saveProbState(); renderProblem(); return;
+        }
+        const ansPickBtn = e.target.closest('.ans-pick-btn');
+        if (ansPickBtn) {
+          app.state.picked = Number(ansPickBtn.dataset.pickans);
+          saveProbState(); renderProblem(); return;
+        }
         const chBtn = e.target.closest('.choice-btn');
         if (chBtn && !app.penOn) { app.state.picked = Number(chBtn.dataset.choice); saveProbState(); renderProblem(); return; }
         const delHl = e.target.closest('[data-delhl]');
@@ -2454,6 +2510,7 @@ ${focus ? `학생이 특히 분석을 요청한 대상: "${focus}"` : '이미지
       });
 
       $('checkAnswerBtn').onclick = () => { app.state.graded = true; saveProbState(); renderProblem(); renderJumpGrid(); };
+      $('inlineCheckAnsBtn').onclick = () => { app.state.graded = true; saveProbState(); renderProblem(); renderJumpGrid(); };
       function parseBulkAnswers(str) {
         const map = { '①':1, '②':2, '③':3, '④':4, '⑤':5 };
         const res = [];
