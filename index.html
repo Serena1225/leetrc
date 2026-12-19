@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET 추리논증 · 로직 아레나 v17.0</title>
+  <title>LEET 추리논증 · 로직 아레나 v18.0</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -139,6 +139,9 @@
         <button type="button" data-stage="stageSpecial" class="rail-btn w-full py-2.5 rounded-xl text-forest-200 hover:bg-forest-800 flex flex-col items-center gap-0.5 text-[10.5px] font-bold transition">
           <span class="text-base">🌟</span><span>특강·성지</span>
         </button>
+        <button type="button" data-stage="stageQuiz" class="rail-btn w-full py-2.5 rounded-xl text-forest-200 hover:bg-forest-800 flex flex-col items-center gap-0.5 text-[10.5px] font-bold transition">
+          <span class="text-base">🧩</span><span>논리퀴즈</span>
+        </button>
         <button type="button" data-stage="stageTrace" class="rail-btn w-full py-2.5 rounded-xl text-forest-200 hover:bg-forest-800 flex flex-col items-center gap-0.5 text-[10.5px] font-bold transition">
           <span class="text-base">🧭</span><span>사고추적</span>
         </button>
@@ -175,7 +178,7 @@
           <button id="prevProbBtn" type="button" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold text-stone-700">이전</button>
           <button id="probCounterBtn" type="button" class="px-2.5 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 border border-forest-200 text-xs font-extrabold text-forest-900 transition" title="문항 번호로 바로 이동"><span id="probCounterLabel">1 / 1</span> ▾</button>
           <button id="nextProbBtn" type="button" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold text-stone-700">다음</button>
-          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200 shrink-0">추리논증 v17.0</span>
+          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200 shrink-0">추리논증 v18.0</span>
           <span id="headerProbTitle" class="hidden sm:inline text-xs font-bold text-stone-500 truncate max-w-xs ml-1">로직 아레나 데모</span>
           <button id="toggleConceptBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-forest-50 border border-forest-200 text-forest-800 text-[11px] font-bold">원리</button>
         </div>
@@ -392,6 +395,25 @@
         </div>
       </main>
 
+      <!-- ==================== STAGE QUIZ: LOGIC QUIZ 15 LECTURE CARDS ==================== -->
+      <main id="stageQuiz" class="stage-panel hidden flex-1 overflow-y-auto smooth-scroll p-4 sm:p-6 pb-24">
+        <div class="max-w-5xl mx-auto space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-forest-950">🧩 전개년 논리퀴즈의 추월차선 (15강 · 136문항)</h2>
+              <p class="text-xs text-stone-500 mt-0.5">풀이법별 카드를 클릭해 바로 풀고, 막히거나 틀렸을 때 <b>[✨ AI 사고추적]</b>을 누르면 단계별 초상세 풀이·오답 처방전이 제공됩니다.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="reloadQuizBtn" type="button" class="px-3 py-1.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-amber-300 text-xs font-extrabold">🔄 data/logic_quiz.json 불러오기</button>
+              <label for="localQuizInput" class="cursor-pointer px-3 py-1.5 rounded-xl bg-white hover:bg-sage-100 border border-stone-300 text-stone-800 text-xs font-extrabold">📂 logic_quiz.json 열기</label>
+              <input id="localQuizInput" type="file" accept=".json,application/json" class="hidden" />
+            </div>
+          </div>
+          <div id="quizStatus" class="text-xs font-bold text-stone-600">논리퀴즈 카드를 불러오는 중...</div>
+          <div id="quizCardGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+      </main>
+
       <!-- ==================== STAGE 3: WRONG & PASS ARCHIVE ==================== -->
       <main id="stageWrong" class="stage-panel hidden flex-1 overflow-y-auto smooth-scroll p-4 sm:p-6 pb-24">
         <div class="max-w-4xl mx-auto space-y-4">
@@ -477,6 +499,7 @@
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" data-loadbook="zero" class="load-book-btn px-3.5 py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-amber-300 text-xs font-extrabold">🎯 영점잡기 (408문항)</button>
             <button type="button" data-loadbook="special" class="load-book-btn px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold">🌟 특강·성지순례</button>
+            <button type="button" data-loadbook="logic_quiz" class="load-book-btn px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold">🧩 논리퀴즈 추월차선</button>
             <button type="button" data-loadbook="ng" class="load-book-btn px-3.5 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-extrabold">📐 논개매 6.3</button>
             <button type="button" data-loadbook="gy" class="load-book-btn px-3.5 py-2 rounded-xl bg-stone-700 hover:bg-stone-800 text-white text-xs font-extrabold">⚖️ 강약매 6.3</button>
             <label for="localJsonInput" class="cursor-pointer px-3.5 py-2 rounded-xl bg-white hover:bg-sage-100 border border-stone-300 text-stone-800 text-xs font-extrabold">📂 JSON 열기</label>
@@ -719,6 +742,7 @@
       if (stageId === 'stageArena') setTimeout(() => app.surfaces.problem?.sync(), 40);
       if (stageId === 'stageWrong') renderWrongList();
       if (stageId === 'stageSpecial' && !app.specialLoaded) loadSpecialCards();
+      if (stageId === 'stageQuiz' && !app.quizLoaded) loadQuizCards();
     }
 
     /* ==================== PACE & DRILL TIMERS ==================== */
@@ -1177,6 +1201,14 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
       "tip": "다음에 안 걸리기 위한 1줄 행동 지침"
     }
   ],
+  "quizMethod": "이 문제에 최적화된 풀이법(예: 불사조/불가조/동치미/인접행렬/표/순서 등)과 왜 이 풀이법을 써야 하는지(지문 속 결정적 트리거 문구) 2문장",
+  "stepByStepGuide": [
+    "1단계(조건 기호화·표 세팅): 어떤 축/표/기호로 조건을 정리해야 하는지 구체적으로 설명",
+    "2단계(결정적 출발점 Anchor): 가장 제약이 큰 조건을 먼저 고정하는 과정",
+    "3단계(경우의 수 분기·모순 소거): 가능한 경우를 2~4개로 나누고 모순을 쳐내는 과정",
+    "4단계(최종 확정): 남은 경우에서 선지/보기의 참·거짓을 확정하는 과정"
+  ],
+  "wrongDiagnosis": "학생이 틀렸거나 막혔을 때를 위한 초상세 오답 처방전(어느 분기점에서 잘못 가정했는지, 다음에 같은 유형을 만나면 무엇부터 손대야 하는지 3~4문장)",
   "logicFlow": "전제/규칙 → 논리 변환 → 결론 2~3줄 도식",
   "optionAnalysis": [
     {
@@ -1391,7 +1423,24 @@ ${p.bogi ? '<보기>
             </div>
             <p class="text-sm leading-relaxed text-forest-100">${esc(v.verdict || '')}</p>
           </div>
-          ${v.logicFlow ? `<div class="rounded-2xl bg-white border border-forest-200 p-4 text-xs space-y-1">
+          ${v.quizMethod ? `<div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-xs space-y-1">
+            <div class="font-extrabold text-emerald-950">🧩 최적 풀이법 &amp; 트리거</div>
+            <p class="text-emerald-900 leading-relaxed whitespace-pre-line">${esc(v.quizMethod)}</p>
+          </div>` : ''}
+          ${Array.isArray(v.stepByStepGuide) && v.stepByStepGuide.length ? `<div class="rounded-2xl bg-white border-2 border-forest-300 p-4 sm:p-5 text-xs space-y-2.5 shadow-2xs">
+            <div class="font-extrabold text-forest-950 text-sm">🪜 누구나 모방 가능한 단계별 초상세 풀이</div>
+            <ol class="space-y-2">${v.stepByStepGuide.map((st, idx) => `
+              <li class="rounded-xl bg-cream-50 border border-cream-200 p-3 leading-relaxed text-stone-800">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-forest-800 text-amber-300 font-extrabold text-[10.5px] mr-1.5">STEP ${idx + 1}</span>
+                <span>${esc(st)}</span>
+              </li>`).join('')}
+            </ol>
+          </div>` : ''}
+          ${v.wrongDiagnosis ? `<div class="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs space-y-1">
+            <div class="font-extrabold text-rose-900">🩺 오답·막힘 정밀 처방전 (다음에 안 틀리는 법)</div>
+            <p class="text-rose-950 leading-relaxed whitespace-pre-line">${esc(v.wrongDiagnosis)}</p>
+          </div>` : ''}
+                    ${v.logicFlow ? `<div class="rounded-2xl bg-white border border-forest-200 p-4 text-xs space-y-1">
             <div class="font-extrabold text-forest-900">🔗 정석 논리 도식</div>
             <p class="text-stone-800 leading-relaxed whitespace-pre-line font-mono text-xs">${esc(v.logicFlow)}</p>
           </div>` : ''}
@@ -1792,6 +1841,44 @@ ${p.bogi ? '<보기>
       }
     }
 
+    /* ==================== LOGIC QUIZ 15 LECTURE CARDS ==================== */
+    app.quizData = null;
+    app.quizLoaded = false;
+
+    function renderQuizCards(json) {
+      app.quizData = json;
+      app.quizLoaded = true;
+      const chs = Array.isArray(json.chapters) ? json.chapters : [];
+      $('quizStatus').textContent = `✅ ${json.title || '논리퀴즈의 추월차선'} — 총 ${chs.length}강 (${json.totalProblems || chs.reduce((a,c)=>a+(c.problems||[]).length,0)}문항)`;
+      $('quizCardGrid').innerHTML = chs.map((c, idx) => `
+        <button type="button" data-openquiz="${idx}" class="open-quiz-btn group text-left bg-white rounded-2xl border border-cream-200 hover:border-forest-600 hover:shadow-md p-4 flex flex-col justify-between gap-3 transition">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10.5px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-900 border border-emerald-200">${esc(c.tag || '논리퀴즈')}</span>
+              <span class="text-[11px] font-extrabold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full">${(c.problems || []).length}문항</span>
+            </div>
+            <div class="text-sm font-extrabold text-stone-900 group-hover:text-forest-800 leading-snug">${esc(c.title)}</div>
+            <p class="text-[11.5px] text-stone-500 leading-relaxed line-clamp-2">${esc(c.summary || '')}</p>
+          </div>
+          <div class="pt-2 border-t border-cream-200 flex items-center justify-between text-[11px] font-extrabold text-forest-800">
+            <span>풀이 시작</span>
+            <span class="group-hover:translate-x-1 transition-transform">→</span>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    async function loadQuizCards() {
+      $('quizStatus').textContent = '⏳ data/logic_quiz.json 불러오는 중...';
+      try {
+        const res = await fetch(`./data/logic_quiz.json?v=${Date.now()}`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        renderQuizCards(await res.json());
+      } catch (err) {
+        $('quizStatus').textContent = '⚠️ data/logic_quiz.json이 아직 깃허브 data/ 폴더에 없습니다. logic_quiz.json을 data/ 폴더에 올리거나 우측 [📂 logic_quiz.json 열기]로 바로 열어주세요.';
+      }
+    }
+
     /* ==================== EVENTS ==================== */
     function updatePenUI() {
       $('penLiveCanvas').classList.toggle('drawing-active', app.penOn);
@@ -1939,6 +2026,15 @@ ${p.bogi ? '<보기>
         if (closeM) { $(closeM.dataset.closemodal).classList.add('hidden'); return; }
         const loadB = e.target.closest('.load-book-btn');
         if (loadB) { loadBookFromData(loadB.dataset.loadbook); return; }
+        const openQz = e.target.closest('.open-quiz-btn');
+        if (openQz && app.quizData) {
+          applyLoadedBook(app.quizData);
+          app.curChapIdx = Number(openQz.dataset.openquiz);
+          app.curProbIdx = 0;
+          switchStage('stageArena');
+          renderProblem();
+          return;
+        }
         const openSp = e.target.closest('.open-special-btn');
         if (openSp && app.specialData) {
           applyLoadedBook(app.specialData);
@@ -2050,6 +2146,11 @@ ${p.bogi ? '<보기>
       $('openLibraryBtn').onclick = () => { renderChapterGrid(''); $('libraryModal').classList.remove('hidden'); };
       $('chapterSearchInput').oninput = (e) => renderChapterGrid(e.target.value);
       $('reloadSpecialBtn').onclick = () => loadSpecialCards();
+      $('reloadQuizBtn').onclick = () => loadQuizCards();
+      $('localQuizInput').onchange = async (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        try { renderQuizCards(JSON.parse(await f.text())); toast(`✅ ${f.name} 논리퀴즈 카드 로드 완료!`); } catch (err) { toast('JSON 오류', 'error'); }
+      };
       $('localSpecialInput').onchange = async (e) => {
         const f = e.target.files?.[0]; if (!f) return;
         try { renderSpecialCards(JSON.parse(await f.text())); toast(`✅ ${f.name} 특강 카드 로드 완료!`); } catch (err) { toast('JSON 오류', 'error'); }
