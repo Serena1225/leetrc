@@ -66,8 +66,8 @@
     #penLiveCanvas { z-index: 26; }
     #noteCanvas { z-index: 10; }
     #noteLiveCanvas { z-index: 11; }
-    .ink-live-canvas.drawing-active { pointer-events: auto; cursor: crosshair; touch-action: pan-y; }
-    .ink-live-canvas.drawing-active.touch-draw { touch-action: none; }
+    .ink-live-canvas.drawing-active { pointer-events: auto; cursor: crosshair; touch-action: none !important; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .pen-active-wrap { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }
 
     #noteCanvasWrap {
       position: relative;
@@ -257,7 +257,7 @@
               <!-- Interactive Choice Triage Cards (❌ 소거 / 🔺 보류 / ⭕ 정답) -->
               <div id="probChoicesWrap" class="space-y-2.5 pt-2 relative z-10">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-extrabold text-forest-900">선지 (위에서 바로 필기하고, 하단 ①~⑤ 바에서 정답을 선택하세요)</span>
+                  <span class="text-xs font-extrabold text-forest-900">선지 정오 판별 (❌ 소거 · 🔺 2지선다 보류 · ⭕ 정답 선택)</span>
                   <span id="triageSummary" class="text-[11px] font-bold text-stone-500"></span>
                 </div>
                 <div id="probChoicesList" class="space-y-2"></div>
@@ -298,14 +298,7 @@
             <button type="button" data-floathl="cond" class="float-hl-btn px-2.5 py-1 rounded-full bg-rose-600 text-white text-[11px] font-bold">📌 조건</button>
           </div>
         </div>
-      
-        <!-- FIXED BOTTOM OBJECTIVE ANSWER BAR (1 ~ 5) -->
-        <div class="shrink-0 bg-white/95 backdrop-blur-sm border-t-2 border-forest-200 px-3 sm:px-5 py-2 flex items-center justify-between gap-2 z-30 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
-          <span class="hidden sm:inline text-xs font-extrabold text-forest-900">정답 선택</span>
-          <div id="answerNumBar" class="flex-1 flex items-center justify-center gap-2 sm:gap-3"></div>
-          <button type="button" onclick="document.getElementById('checkAnswerBtn').click()" class="px-3.5 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-extrabold shrink-0">채점</button>
-        </div>
-</main>
+      </main>
 
       <!-- ==================== STAGE 2: FULL-WIDTH AI THOUGHT TRACKING & OPTION MATRIX ==================== -->
       <main id="stageTrace" class="stage-panel hidden flex-1 overflow-y-auto smooth-scroll p-4 sm:p-6 pb-24">
@@ -530,7 +523,7 @@
       curChapIdx: 0,
       curProbIdx: 0,
       hlMode: 'claim',
-      penOn: true,
+      penOn: false,
       penColor: '#183223',
       penEraser: false,
       stylusOnly: true,
@@ -631,84 +624,172 @@
       else bar.className = 'h-full bg-forest-600 transition-all duration-500';
     }
 
-    /* ==================== VECTOR INK ENGINE ==================== */
-    function drawStroke(ctx, st, w, h) {
+    /* ==================== IPAD SAFARI APPLE PENCIL ENGINE (v9) ==================== */
+    function drawSmoothStroke(ctx, st, w, h) {
       const pts = st.pts;
       if (!pts || !pts.length) return;
       ctx.save();
-      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
       if (st.tool === 'eraser') {
         ctx.globalCompositeOperation = 'destination-out';
-        ctx.strokeStyle = 'rgba(0,0,0,1)'; ctx.lineWidth = 22;
+        ctx.strokeStyle = 'rgba(0,0,0,1)';
+        ctx.lineWidth = 24;
       } else {
         ctx.globalCompositeOperation = 'source-over';
-        ctx.strokeStyle = st.color || '#183223'; ctx.lineWidth = st.size || 2.1;
+        ctx.strokeStyle = st.color || '#183223';
+        ctx.lineWidth = st.size || 2.2;
       }
       ctx.beginPath();
-      ctx.moveTo(pts[0][0] * w, pts[0][1] * h);
-      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0] * w, pts[i][1] * h);
+      if (pts.length === 1) {
+        const x = pts[0][0] * w, y = pts[0][1] * h;
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 0.1, y + 0.1);
+      } else if (pts.length === 2) {
+        ctx.moveTo(pts[0][0] * w, pts[0][1] * h);
+        ctx.lineTo(pts[1][0] * w, pts[1][1] * h);
+      } else {
+        ctx.moveTo(pts[0][0] * w, pts[0][1] * h);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const x0 = pts[i][0] * w, y0 = pts[i][1] * h;
+          const x1 = pts[i + 1][0] * w, y1 = pts[i + 1][1] * h;
+          ctx.quadraticCurveTo(x0, y0, (x0 + x1) * 0.5, (y0 + y1) * 0.5);
+        }
+        const last = pts[pts.length - 1];
+        ctx.lineTo(last[0] * w, last[1] * h);
+      }
       ctx.stroke();
       ctx.restore();
     }
 
     function createInkSurface(baseId, liveId, wrapId, getStrokes, isEnabled, getSpec) {
       const baseC = $(baseId), liveC = $(liveId), wrap = $(wrapId);
+      const bctx = baseC.getContext('2d');
+      const lctx = liveC.getContext('2d');
       let cssW = 0, cssH = 0, dpr = 1, drawing = false, pid = null, curSt = null;
+      let lastPt = null, lastMid = null;
 
       function sync() {
         const w = wrap.clientWidth, h = wrap.clientHeight;
         if (w < 10 || h < 10) return;
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        cssW = w; cssH = h;
-        baseC.width = Math.floor(w * dpr); baseC.height = Math.floor(h * dpr);
-        liveC.width = Math.floor(w * dpr); liveC.height = Math.floor(h * dpr);
+        const newDpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (w === cssW && h === cssH && newDpr === dpr) return;
+        dpr = newDpr; cssW = w; cssH = h;
+        baseC.width = Math.round(w * dpr); baseC.height = Math.round(h * dpr);
+        liveC.width = Math.round(w * dpr); liveC.height = Math.round(h * dpr);
         redraw();
       }
       function redraw() {
-        const ctx = baseC.getContext('2d');
-        ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,baseC.width,baseC.height);
-        ctx.setTransform(dpr,0,0,dpr,0,0);
-        (getStrokes() || []).forEach(st => drawStroke(ctx, st, cssW, cssH));
+        if (cssW < 10) return;
+        bctx.setTransform(1,0,0,1,0,0);
+        bctx.clearRect(0,0,baseC.width,baseC.height);
+        bctx.setTransform(dpr,0,0,dpr,0,0);
+        (getStrokes() || []).forEach(st => drawSmoothStroke(bctx, st, cssW, cssH));
       }
       function clearLive() {
-        const ctx = liveC.getContext('2d');
-        ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,liveC.width,liveC.height);
+        lctx.setTransform(1,0,0,1,0,0);
+        lctx.clearRect(0,0,liveC.width,liveC.height);
+      }
+
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(() => { if (!drawing) sync(); });
+        ro.observe(wrap);
+      }
+
+      // CRITICAL for iPad Safari: preventDefault on BOTH touchstart & touchmove for stylus
+      // so Safari never hijacks the stroke for scrolling/Scribble and never fires pointercancel!
+      function preventIfDrawingTouch(e) {
+        if (!isEnabled()) return;
+        if (app.stylusOnly) {
+          const hasStylus = [...e.touches, ...e.changedTouches].some(t => t.touchType === 'stylus');
+          if (hasStylus || drawing) e.preventDefault();
+        } else {
+          e.preventDefault();
+        }
+      }
+      liveC.addEventListener('touchstart', preventIfDrawingTouch, { passive: false });
+      liveC.addEventListener('touchmove', preventIfDrawingTouch, { passive: false });
+
+      function getCoords(ev, rect) {
+        const scaleX = rect.width ? (cssW / rect.width) : 1;
+        const scaleY = rect.height ? (cssH / rect.height) : 1;
+        const x = Math.max(0, Math.min(cssW, (ev.clientX - rect.left) * scaleX));
+        const y = Math.max(0, Math.min(cssH, (ev.clientY - rect.top) * scaleY));
+        return [x, y];
+      }
+
+      function setupLiveBrush(spec) {
+        lctx.setTransform(dpr,0,0,dpr,0,0);
+        lctx.lineCap = 'round';
+        lctx.lineJoin = 'round';
+        lctx.globalCompositeOperation = 'source-over';
+        if (spec.tool === 'eraser') {
+          lctx.strokeStyle = 'rgba(244, 63, 94, 0.35)';
+          lctx.lineWidth = 24;
+        } else {
+          lctx.strokeStyle = spec.color || '#183223';
+          lctx.lineWidth = spec.size || 2.2;
+        }
       }
 
       liveC.addEventListener('pointerdown', (e) => {
         if (!isEnabled()) return;
         if (app.stylusOnly && e.pointerType === 'touch') return;
-        if (cssW < 10) sync();
+        sync();
         e.preventDefault();
-        try { liveC.setPointerCapture(e.pointerId); } catch (err) {}
-        const r = liveC.getBoundingClientRect();
-        const x = Math.max(0, Math.min(r.width, e.clientX - r.left));
-        const y = Math.max(0, Math.min(r.height, e.clientY - r.top));
+        const rect = liveC.getBoundingClientRect();
+        const [x, y] = getCoords(e, rect);
         const spec = getSpec();
         drawing = true; pid = e.pointerId;
         curSt = { tool: spec.tool, color: spec.color, size: spec.size, pts: [[+(x/cssW).toFixed(4), +(y/cssH).toFixed(4)]] };
+        lastPt = [x, y];
+        lastMid = [x, y];
+        clearLive();
+        setupLiveBrush(spec);
+        lctx.beginPath();
+        lctx.moveTo(x, y);
+        lctx.lineTo(x + 0.1, y + 0.1);
+        lctx.stroke();
       });
+
       liveC.addEventListener('pointermove', (e) => {
         if (!drawing || e.pointerId !== pid || !curSt) return;
         e.preventDefault();
-        const r = liveC.getBoundingClientRect();
-        const x = Math.max(0, Math.min(r.width, e.clientX - r.left));
-        const y = Math.max(0, Math.min(r.height, e.clientY - r.top));
+        const rect = liveC.getBoundingClientRect();
+        const [x, y] = getCoords(e, rect);
+        const dx = x - lastPt[0], dy = y - lastPt[1];
+        if (dx * dx + dy * dy < 0.4) return;
+        const midX = (lastPt[0] + x) * 0.5;
+        const midY = (lastPt[1] + y) * 0.5;
+        setupLiveBrush(curSt);
+        lctx.beginPath();
+        lctx.moveTo(lastMid[0], lastMid[1]);
+        lctx.quadraticCurveTo(lastPt[0], lastPt[1], midX, midY);
+        lctx.stroke();
         curSt.pts.push([+(x/cssW).toFixed(4), +(y/cssH).toFixed(4)]);
-        clearLive();
-        const lctx = liveC.getContext('2d');
-        lctx.setTransform(dpr,0,0,dpr,0,0);
-        drawStroke(lctx, curSt, cssW, cssH);
+        lastPt = [x, y];
+        lastMid = [midX, midY];
       });
+
       const end = (e) => {
         if (!drawing || (e && e.pointerId !== pid)) return;
         drawing = false; pid = null;
         clearLive();
-        if (curSt && curSt.pts.length) { getStrokes().push(curSt); redraw(); saveProbState(); }
-        curSt = null;
+        if (curSt && curSt.pts.length) {
+          getStrokes().push(curSt);
+          if (curSt.tool === 'eraser') {
+            redraw();
+          } else {
+            bctx.setTransform(dpr,0,0,dpr,0,0);
+            drawSmoothStroke(bctx, curSt, cssW, cssH);
+          }
+          saveProbState();
+        }
+        curSt = null; lastPt = null; lastMid = null;
       };
       liveC.addEventListener('pointerup', end);
       liveC.addEventListener('pointercancel', end);
+      liveC.addEventListener('pointerleave', end);
 
       return {
         sync, redraw,
@@ -775,50 +856,27 @@
           if (st === 'elim') elimCnt++;
           if (st === 'hold') holdList.push(CIRCLED[idx]);
           const isPicked = app.state.picked === n;
-          let rowCls = 'bg-cream-50/50 border-cream-200/80 text-stone-800';
+          let rowCls = 'bg-cream-50/70 border-cream-200 text-stone-800';
           if (st === 'elim') rowCls += ' choice-eliminated';
           else if (st === 'hold') rowCls += ' choice-hold';
           if (app.state.graded && p.answer) {
             if (n === p.answer) rowCls = 'bg-forest-100 border-forest-600 text-forest-950 font-bold ring-2 ring-forest-300';
             else if (isPicked && n !== p.answer) rowCls = 'bg-rose-50 border-rose-400 text-rose-900 font-bold';
           } else if (isPicked) {
-            rowCls = 'bg-forest-50 border-forest-600 text-forest-950 font-bold';
+            rowCls = 'bg-forest-800 border-forest-900 text-white font-bold shadow-xs';
           }
-          return `<div class="rounded-xl border px-3.5 py-2.5 text-[15px] leading-relaxed flex items-start gap-2.5 select-text ${rowCls}">
-            <span class="font-extrabold shrink-0 text-forest-900">${CIRCLED[idx]}</span>
-            <span>${esc(txt)}</span>
+          return `<div class="rounded-2xl border p-3 flex items-start justify-between gap-3 transition ${rowCls}">
+            <button type="button" data-choice="${n}" class="choice-btn flex-1 text-left text-[14.5px] leading-snug flex items-start gap-2.5">
+              <span class="font-extrabold shrink-0">${CIRCLED[idx]}</span>
+              <span>${esc(txt)}</span>
+            </button>
+            <div class="shrink-0 flex items-center gap-1">
+              <button type="button" data-triage="${n}:elim" class="triage-btn px-2 py-1 rounded-lg text-[11px] font-extrabold ${st==='elim' ? 'bg-stone-700 text-white' : 'bg-white/80 text-stone-500 border border-stone-200 hover:bg-stone-100'}" title="소거">❌</button>
+              <button type="button" data-triage="${n}:hold" class="triage-btn px-2 py-1 rounded-lg text-[11px] font-extrabold ${st==='hold' ? 'bg-amber-500 text-white' : 'bg-white/80 text-amber-700 border border-amber-200 hover:bg-amber-50'}" title="2지선다 보류">🔺</button>
+            </div>
           </div>`;
         }).join('');
       } else cWrap.classList.add('hidden');
-
-      // Render Fixed Bottom 1~5 Answer Bar
-      const bar = $('answerNumBar');
-      if (bar) {
-        const count = (p.choices && p.choices.length) ? Math.min(5, p.choices.length) : 5;
-        bar.innerHTML = Array.from({ length: count }, (_, idx) => {
-          const n = idx + 1;
-          const st = triage[n] || '';
-          const isPicked = app.state.picked === n;
-          let btnCls = 'bg-white border-stone-300 text-stone-800 hover:bg-forest-50 hover:border-forest-500';
-          if (app.state.graded && p.answer) {
-            if (n === p.answer) btnCls = 'bg-forest-700 border-forest-800 text-white ring-2 ring-forest-300';
-            else if (isPicked && n !== p.answer) btnCls = 'bg-rose-600 border-rose-700 text-white';
-          } else if (isPicked) {
-            btnCls = 'bg-forest-800 border-forest-900 text-amber-300 shadow-sm';
-          } else if (st === 'elim') {
-            btnCls = 'bg-stone-100 border-stone-200 text-stone-400 line-through';
-          } else if (st === 'hold') {
-            btnCls = 'bg-amber-50 border-amber-400 text-amber-900';
-          }
-          return `<div class="flex flex-col items-center gap-1">
-            <div class="flex items-center gap-0.5">
-              <button type="button" data-triage="${n}:elim" class="triage-btn px-1.5 py-0.5 rounded text-[10px] font-bold ${st==='elim' ? 'bg-stone-700 text-white' : 'bg-stone-100 text-stone-400 hover:bg-stone-200'}" title="소거">❌</button>
-              <button type="button" data-triage="${n}:hold" class="triage-btn px-1.5 py-0.5 rounded text-[10px] font-bold ${st==='hold' ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-700 hover:bg-amber-100'}" title="보류">🔺</button>
-            </div>
-            <button type="button" data-choice="${n}" class="choice-num-btn w-12 sm:w-14 h-10 rounded-xl border-2 font-extrabold text-base transition ${btnCls}">${CIRCLED[idx]}</button>
-          </div>`;
-        }).join('');
-      }
 
       $('triageSummary').textContent = `소거 ${elimCnt} · 보류 ${holdList.length}`;
       $('heldBadge').textContent = holdList.length ? `보류 선지: ${holdList.join(', ')}` : '보류 선지 없음';
@@ -1097,8 +1155,87 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
       }
       return lines.map(ln => {
         ln.parts.sort((a, b) => a.x - b.x);
-        return ln.parts.map(p => p.str).join('').trim();
+        let s = '';
+        for (let i = 0; i < ln.parts.length; i++) {
+          const p = ln.parts[i];
+          if (i > 0) {
+            const prev = ln.parts[i - 1];
+            const prevEnd = prev.x + (prev.w || prev.str.length * 4.5);
+            if (p.x - prevEnd > 2.2 && !s.endsWith(' ') && !p.str.startsWith(' ')) s += ' ';
+          }
+          s += p.str;
+        }
+        return s.trim();
       }).filter(Boolean).join('\n');
+    }
+
+    async function ocrPdfWithGeminiVision(pdf, fileName) {
+      if (!app.apiKey) {
+        $('libraryStatus').textContent = '⚠️ 이 PDF는 스캔(이미지) PDF입니다. ⚙️ 설정에 Gemini API 키를 등록하면 AI가 이미지를 읽어 자동으로 JSON으로 변환해 드립니다!';
+        $('settingsModal').classList.remove('hidden');
+        return null;
+      }
+      const totalPages = pdf.numPages;
+      const allProblems = [];
+      const BATCH = 2; // 2 pages per Gemini call for accuracy & speed
+      for (let startP = 1; startP <= totalPages; startP += BATCH) {
+        const endP = Math.min(totalPages, startP + BATCH - 1);
+        $('libraryStatus').textContent = `🤖 스캔 PDF AI Vision 변환 중... (${startP}~${endP} / ${totalPages}쪽)`;
+        const parts = [{
+          text: `당신은 LEET 추리논증 기출 PDF OCR 전문가입니다. 첨부된 시험지 이미지에서 모든 문항을 빠짐없이 추출하여 순수 JSON 배열만 출력하세요.
+형식: [{"num":"1","stem":"발문","passage":"제시문","bogi":"<보기> 내용(없으면 빈 문자열)","choices":["선지1","선지2","선지3","선지4","선지5"]}]
+- ①②③④⑤ 기호는 choices 텍스트에서 빼세요.
+- 문항이 없는 표지나 빈 페이지는 빈 배열 []을 반환하세요.`
+        }];
+        for (let p = startP; p <= endP; p++) {
+          const page = await pdf.getPage(p);
+          const vp = page.getViewport({ scale: 1.5 });
+          const c = document.createElement('canvas');
+          c.width = vp.width; c.height = vp.height;
+          await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+          const b64 = c.toDataURL('image/jpeg', 0.82).split(',')[1];
+          parts.push({ inlineData: { mimeType: 'image/jpeg', data: b64 } });
+        }
+        const candidates = [...new Set([app.apiModel || 'gemini-2.5-flash', 'gemini-2.5-flash', 'gemini-2.0-flash'])];
+        let data = null;
+        for (const model of candidates) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(app.apiKey.trim())}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts }],
+              generationConfig: { temperature: 0.1, maxOutputTokens: 8192, responseMimeType: 'application/json' }
+            })
+          });
+          if (res.ok) { data = await res.json(); break; }
+        }
+        if (data) {
+          const txt = data?.candidates?.[0]?.content?.parts?.map(x => x.text || '').join('') || '';
+          const cleaned = txt.trim().replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
+          const s = cleaned.indexOf('['), e = cleaned.lastIndexOf(']');
+          if (s !== -1 && e !== -1) {
+            try {
+              const arr = JSON.parse(cleaned.slice(s, e + 1));
+              arr.forEach(item => {
+                if (item && (item.stem || item.passage)) {
+                  allProblems.push({
+                    id: `ocr_${item.num || allProblems.length + 1}_${Date.now()}`,
+                    num: String(item.num || allProblems.length + 1),
+                    stem: item.stem || '',
+                    passage: item.passage || '',
+                    bogi: item.bogi || '',
+                    choices: Array.isArray(item.choices) ? item.choices : [],
+                    answer: 0,
+                    explanation: ''
+                  });
+                }
+              });
+            } catch (e) {}
+          }
+        }
+      }
+      return allProblems;
     }
 
     async function convertPdfToLeetJson(file) {
@@ -1117,59 +1254,71 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
           for (const it of content.items) {
             if (!it.str || !it.str.trim()) continue;
             const x = it.transform[4], y = it.transform[5];
-            if (y < 32 || y > vp.height - 32) continue;
-            (x < midX ? left : right).push({ str: it.str, x, y });
+            if (y < 28 || y > vp.height - 28) continue;
+            (x < midX ? left : right).push({ str: it.str, x, y, w: it.width || 0 });
           }
           fullText += '\n' + sortColumnLines(left) + '\n' + sortColumnLines(right);
         }
-        if (fullText.replace(/\s/g, '').length < 80) {
-          $('libraryStatus').textContent = '⚠️ 텍스트가 없는 스캔(이미지) PDF입니다. 텍스트가 복사되는 원본 기출 PDF를 넣어주세요.';
+
+        let problems = [];
+        const textLen = fullText.replace(/\s/g, '').length;
+        if (textLen < 120) {
+          // Scanned / Image PDF -> Automatic Gemini Vision OCR!
+          const ocrRes = await ocrPdfWithGeminiVision(pdf, file.name);
+          if (!ocrRes) return;
+          problems = ocrRes;
+        } else {
+          const normalized = fullText.replace(/\r/g, '').replace(/<\s*보\s*기\s*>/g, '<보기>').replace(/\n{3,}/g, '\n\n');
+          // Allow optional space after dot (fixes "1.다음..." in 2021 LEET PDFs!)
+          const rawMatches = [...normalized.matchAll(/(?:^|\n)\s*(?:문\s*)?(?:\[)?(\d{1,2})(?:\]|\s*\.|\))\s*(?=[가-힣A-Za-z<「『("'])/g)];
+          const matches = [];
+          let lastNum = 0;
+          for (const m of rawMatches) {
+            const num = parseInt(m[1], 10);
+            if (num >= 1 && num <= 40 && num > lastNum && num <= lastNum + 6) {
+              matches.push({ num, index: m.index });
+              lastNum = num;
+            }
+          }
+          for (let i = 0; i < matches.length; i++) {
+            const num = matches[i].num;
+            const block = normalized.slice(matches[i].index, (i + 1 < matches.length) ? matches[i + 1].index : normalized.length).trim();
+            if (block.length < 25) continue;
+            let body = block, choices = [];
+            const c1 = block.indexOf('①');
+            if (c1 !== -1) {
+              body = block.slice(0, c1).trim();
+              choices = block.slice(c1).split(/(?=[①②③④⑤])/).filter(s => /^[①②③④⑤]/.test(s.trim())).map(s => s.replace(/^[①②③④⑤]\s*/, '').replace(/\n+/g, ' ').trim()).slice(0, 5);
+            }
+            let bogi = '';
+            const bIdx = body.indexOf('<보기>');
+            if (bIdx !== -1) { bogi = body.slice(bIdx + 4).trim(); body = body.slice(0, bIdx).trim(); }
+            const qMark = body.search(/[?？]/);
+            let stem = body, passage = '';
+            if (qMark !== -1 && qMark < 200) { stem = body.slice(0, qMark + 1).replace(/\n+/g, ' ').trim(); passage = body.slice(qMark + 1).trim(); }
+            problems.push({ id: `pdf_${num}_${Date.now()}`, num: String(num), stem, passage, bogi, choices, answer: 0, explanation: '' });
+          }
+        }
+
+        if (!problems.length) {
+          $('libraryStatus').textContent = '⚠️ 문항을 추출하지 못했습니다. (텍스트 길이: ' + textLen + '자) 스캔본이라면 API 키 설정 후 다시 시도해 주세요.';
           return;
         }
-        const normalized = fullText.replace(/\r/g, '').replace(/<\s*보\s*기\s*>/g, '<보기>').replace(/\n{3,}/g, '\n\n');
-        const rawMatches = [...normalized.matchAll(/(?:^|\n)\s*(?:문\s*)?(?:\[)?(\d{1,2})(?:\]|\s*\.|\))\s+/g)];
-        const matches = [];
-        let lastNum = 0;
-        for (const m of rawMatches) {
-          const num = parseInt(m[1], 10);
-          if (num >= 1 && num <= 40 && num > lastNum && num <= lastNum + 5) { matches.push({ num, index: m.index }); lastNum = num; }
-        }
-        const problems = [];
-        for (let i = 0; i < matches.length; i++) {
-          const num = matches[i].num;
-          const block = normalized.slice(matches[i].index, (i + 1 < matches.length) ? matches[i + 1].index : normalized.length).trim();
-          if (block.length < 30) continue;
-          let body = block, choices = [];
-          const c1 = block.indexOf('①');
-          if (c1 !== -1) {
-            body = block.slice(0, c1).trim();
-            choices = block.slice(c1).split(/(?=[①②③④⑤])/).filter(s => /^[①②③④⑤]/.test(s.trim())).map(s => s.replace(/^[①②③④⑤]\s*/, '').replace(/\n+/g, ' ').trim()).slice(0, 5);
-          }
-          let bogi = '';
-          const bIdx = body.indexOf('<보기>');
-          if (bIdx !== -1) { bogi = body.slice(bIdx + 4).trim(); body = body.slice(0, bIdx).trim(); }
-          const qMark = body.search(/[?？]/);
-          let stem = body, passage = '';
-          if (qMark !== -1 && qMark < 180) { stem = body.slice(0, qMark + 1).replace(/\n+/g, ' ').trim(); passage = body.slice(qMark + 1).trim(); }
-          problems.push({ id: `pdf_${num}_${Date.now()}`, num: String(num), stem, passage, bogi, choices, answer: 0, explanation: '' });
-        }
-        if (!problems.length) { $('libraryStatus').textContent = '⚠️ 문항 번호(1.~40.)를 찾지 못했습니다.'; return; }
         const baseName = file.name.replace(/\.pdf$/i, '');
         const jsonObj = { year: baseName, title: `${baseName} (PDF 변환)`, totalProblems: problems.length, chapters: [{ id: 'PDF_ALL', title: `${baseName} (${problems.length}문항)`, concept: '', problems }] };
         const blob = new Blob([JSON.stringify(jsonObj, null, 2)], { type: 'application/json' });
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${baseName}.json`; a.click(); URL.revokeObjectURL(a.href);
         applyLoadedBook(jsonObj);
-        toast(`✅ ${problems.length}문항 변환 완료!`);
+        toast(`✅ ${problems.length}문항 변환 완료! JSON 다운로드 및 로드되었습니다.`);
       } catch (err) { $('libraryStatus').textContent = '❌ PDF 변환 오류: ' + err.message; }
     }
 
     /* ==================== EVENTS ==================== */
     function updatePenUI() {
-      const live = $('penLiveCanvas');
-      live.classList.toggle('drawing-active', app.penOn);
-      live.classList.toggle('touch-draw', app.penOn && !app.stylusOnly);
+      $('penLiveCanvas').classList.toggle('drawing-active', app.penOn);
+      $('problemPaper').classList.toggle('pen-active-wrap', app.penOn);
       $('penStatusHint').classList.toggle('hidden', !app.penOn);
-      $('penModeBtn').textContent = app.penOn ? '✒️ 애플펜슬 필기 ON (손가락 스크롤)' : '✒️ 필기 OFF (텍스트 드래그)';
+      $('penModeBtn').textContent = app.penOn ? '✒️ 선지·지문 필기 ON' : '✒️ 선지·지문 필기 OFF';
       $('penModeBtn').className = app.penOn
         ? 'px-2.5 py-1 rounded-lg bg-forest-800 text-amber-300 text-xs font-extrabold'
         : 'px-2.5 py-1 rounded-lg border border-stone-300 bg-white text-stone-700 text-xs font-extrabold';
@@ -1255,7 +1404,7 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
       $('penUndoBtn').onclick = () => app.surfaces.problem?.undo();
       $('penEraserBtn').onclick = () => { app.penEraser = !app.penEraser; app.penOn = true; updatePenUI(); };
       $('penClearBtn').onclick = () => app.surfaces.problem?.clear();
-      $('stylusOnlyBtn').onclick = () => { app.stylusOnly = !app.stylusOnly; $('stylusOnlyBtn').textContent = app.stylusOnly ? '펜전용 ON' : '손가락 허용'; updatePenUI(); };
+      $('stylusOnlyBtn').onclick = () => { app.stylusOnly = !app.stylusOnly; $('stylusOnlyBtn').textContent = app.stylusOnly ? '펜전용 ON' : '손가락 허용'; };
       $('clearHighlightsBtn').onclick = () => { app.state.highlights = []; saveProbState(); renderProblem(); };
 
       document.querySelectorAll('.note-color-btn').forEach(b => b.onclick = () => { app.noteColor = b.dataset.notecolor; });
@@ -1276,7 +1425,7 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
 
       document.body.addEventListener('click', (e) => {
         const trBtn = e.target.closest('.triage-btn');
-        if (trBtn) {
+        if (trBtn && !app.penOn) {
           const [numStr, mode] = trBtn.dataset.triage.split(':');
           const n = Number(numStr);
           app.state.triage[n] = (app.state.triage[n] === mode) ? '' : mode;
@@ -1285,8 +1434,8 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
           if (heldCount === 2 && !app.twoChoiceHandle) toast('⚖️ 2지선다 보류 2개 감지! 상단 [⏱️ 2지선다 30초]를 눌러보세요.');
           return;
         }
-        const chBtn = e.target.closest('.choice-num-btn');
-        if (chBtn) { app.state.picked = Number(chBtn.dataset.choice); saveProbState(); renderProblem(); return; }
+        const chBtn = e.target.closest('.choice-btn');
+        if (chBtn && !app.penOn) { app.state.picked = Number(chBtn.dataset.choice); saveProbState(); renderProblem(); return; }
         const delHl = e.target.closest('[data-delhl]');
         if (delHl) { app.state.highlights = app.state.highlights.filter(h => h.id !== delHl.dataset.delhl); saveProbState(); renderProblem(); return; }
         const mark = e.target.closest('.ch-mark');
