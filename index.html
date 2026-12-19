@@ -66,7 +66,8 @@
     #penLiveCanvas { z-index: 26; }
     #noteCanvas { z-index: 10; }
     #noteLiveCanvas { z-index: 11; }
-    .ink-live-canvas.drawing-active { pointer-events: auto; cursor: crosshair; touch-action: none; }
+    .ink-live-canvas.drawing-active { pointer-events: auto; cursor: crosshair; touch-action: pan-y; }
+    .ink-live-canvas.drawing-active.touch-draw { touch-action: none; }
 
     #noteCanvasWrap {
       position: relative;
@@ -256,7 +257,7 @@
               <!-- Interactive Choice Triage Cards (❌ 소거 / 🔺 보류 / ⭕ 정답) -->
               <div id="probChoicesWrap" class="space-y-2.5 pt-2 relative z-10">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-extrabold text-forest-900">선지 정오 판별 (❌ 소거 · 🔺 2지선다 보류 · ⭕ 정답 선택)</span>
+                  <span class="text-xs font-extrabold text-forest-900">선지 (위에서 바로 필기하고, 하단 ①~⑤ 바에서 정답을 선택하세요)</span>
                   <span id="triageSummary" class="text-[11px] font-bold text-stone-500"></span>
                 </div>
                 <div id="probChoicesList" class="space-y-2"></div>
@@ -297,7 +298,14 @@
             <button type="button" data-floathl="cond" class="float-hl-btn px-2.5 py-1 rounded-full bg-rose-600 text-white text-[11px] font-bold">📌 조건</button>
           </div>
         </div>
-      </main>
+      
+        <!-- FIXED BOTTOM OBJECTIVE ANSWER BAR (1 ~ 5) -->
+        <div class="shrink-0 bg-white/95 backdrop-blur-sm border-t-2 border-forest-200 px-3 sm:px-5 py-2 flex items-center justify-between gap-2 z-30 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+          <span class="hidden sm:inline text-xs font-extrabold text-forest-900">정답 선택</span>
+          <div id="answerNumBar" class="flex-1 flex items-center justify-center gap-2 sm:gap-3"></div>
+          <button type="button" onclick="document.getElementById('checkAnswerBtn').click()" class="px-3.5 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-extrabold shrink-0">채점</button>
+        </div>
+</main>
 
       <!-- ==================== STAGE 2: FULL-WIDTH AI THOUGHT TRACKING & OPTION MATRIX ==================== -->
       <main id="stageTrace" class="stage-panel hidden flex-1 overflow-y-auto smooth-scroll p-4 sm:p-6 pb-24">
@@ -522,7 +530,7 @@
       curChapIdx: 0,
       curProbIdx: 0,
       hlMode: 'claim',
-      penOn: false,
+      penOn: true,
       penColor: '#183223',
       penEraser: false,
       stylusOnly: true,
@@ -767,27 +775,50 @@
           if (st === 'elim') elimCnt++;
           if (st === 'hold') holdList.push(CIRCLED[idx]);
           const isPicked = app.state.picked === n;
-          let rowCls = 'bg-cream-50/70 border-cream-200 text-stone-800';
+          let rowCls = 'bg-cream-50/50 border-cream-200/80 text-stone-800';
           if (st === 'elim') rowCls += ' choice-eliminated';
           else if (st === 'hold') rowCls += ' choice-hold';
           if (app.state.graded && p.answer) {
             if (n === p.answer) rowCls = 'bg-forest-100 border-forest-600 text-forest-950 font-bold ring-2 ring-forest-300';
             else if (isPicked && n !== p.answer) rowCls = 'bg-rose-50 border-rose-400 text-rose-900 font-bold';
           } else if (isPicked) {
-            rowCls = 'bg-forest-800 border-forest-900 text-white font-bold shadow-xs';
+            rowCls = 'bg-forest-50 border-forest-600 text-forest-950 font-bold';
           }
-          return `<div class="rounded-2xl border p-3 flex items-start justify-between gap-3 transition ${rowCls}">
-            <button type="button" data-choice="${n}" class="choice-btn flex-1 text-left text-[14.5px] leading-snug flex items-start gap-2.5">
-              <span class="font-extrabold shrink-0">${CIRCLED[idx]}</span>
-              <span>${esc(txt)}</span>
-            </button>
-            <div class="shrink-0 flex items-center gap-1">
-              <button type="button" data-triage="${n}:elim" class="triage-btn px-2 py-1 rounded-lg text-[11px] font-extrabold ${st==='elim' ? 'bg-stone-700 text-white' : 'bg-white/80 text-stone-500 border border-stone-200 hover:bg-stone-100'}" title="소거">❌</button>
-              <button type="button" data-triage="${n}:hold" class="triage-btn px-2 py-1 rounded-lg text-[11px] font-extrabold ${st==='hold' ? 'bg-amber-500 text-white' : 'bg-white/80 text-amber-700 border border-amber-200 hover:bg-amber-50'}" title="2지선다 보류">🔺</button>
-            </div>
+          return `<div class="rounded-xl border px-3.5 py-2.5 text-[15px] leading-relaxed flex items-start gap-2.5 select-text ${rowCls}">
+            <span class="font-extrabold shrink-0 text-forest-900">${CIRCLED[idx]}</span>
+            <span>${esc(txt)}</span>
           </div>`;
         }).join('');
       } else cWrap.classList.add('hidden');
+
+      // Render Fixed Bottom 1~5 Answer Bar
+      const bar = $('answerNumBar');
+      if (bar) {
+        const count = (p.choices && p.choices.length) ? Math.min(5, p.choices.length) : 5;
+        bar.innerHTML = Array.from({ length: count }, (_, idx) => {
+          const n = idx + 1;
+          const st = triage[n] || '';
+          const isPicked = app.state.picked === n;
+          let btnCls = 'bg-white border-stone-300 text-stone-800 hover:bg-forest-50 hover:border-forest-500';
+          if (app.state.graded && p.answer) {
+            if (n === p.answer) btnCls = 'bg-forest-700 border-forest-800 text-white ring-2 ring-forest-300';
+            else if (isPicked && n !== p.answer) btnCls = 'bg-rose-600 border-rose-700 text-white';
+          } else if (isPicked) {
+            btnCls = 'bg-forest-800 border-forest-900 text-amber-300 shadow-sm';
+          } else if (st === 'elim') {
+            btnCls = 'bg-stone-100 border-stone-200 text-stone-400 line-through';
+          } else if (st === 'hold') {
+            btnCls = 'bg-amber-50 border-amber-400 text-amber-900';
+          }
+          return `<div class="flex flex-col items-center gap-1">
+            <div class="flex items-center gap-0.5">
+              <button type="button" data-triage="${n}:elim" class="triage-btn px-1.5 py-0.5 rounded text-[10px] font-bold ${st==='elim' ? 'bg-stone-700 text-white' : 'bg-stone-100 text-stone-400 hover:bg-stone-200'}" title="소거">❌</button>
+              <button type="button" data-triage="${n}:hold" class="triage-btn px-1.5 py-0.5 rounded text-[10px] font-bold ${st==='hold' ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-700 hover:bg-amber-100'}" title="보류">🔺</button>
+            </div>
+            <button type="button" data-choice="${n}" class="choice-num-btn w-12 sm:w-14 h-10 rounded-xl border-2 font-extrabold text-base transition ${btnCls}">${CIRCLED[idx]}</button>
+          </div>`;
+        }).join('');
+      }
 
       $('triageSummary').textContent = `소거 ${elimCnt} · 보류 ${holdList.length}`;
       $('heldBadge').textContent = holdList.length ? `보류 선지: ${holdList.join(', ')}` : '보류 선지 없음';
@@ -1134,9 +1165,11 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
 
     /* ==================== EVENTS ==================== */
     function updatePenUI() {
-      $('penLiveCanvas').classList.toggle('drawing-active', app.penOn);
+      const live = $('penLiveCanvas');
+      live.classList.toggle('drawing-active', app.penOn);
+      live.classList.toggle('touch-draw', app.penOn && !app.stylusOnly);
       $('penStatusHint').classList.toggle('hidden', !app.penOn);
-      $('penModeBtn').textContent = app.penOn ? '✒️ 선지·지문 필기 ON' : '✒️ 선지·지문 필기 OFF';
+      $('penModeBtn').textContent = app.penOn ? '✒️ 애플펜슬 필기 ON (손가락 스크롤)' : '✒️ 필기 OFF (텍스트 드래그)';
       $('penModeBtn').className = app.penOn
         ? 'px-2.5 py-1 rounded-lg bg-forest-800 text-amber-300 text-xs font-extrabold'
         : 'px-2.5 py-1 rounded-lg border border-stone-300 bg-white text-stone-700 text-xs font-extrabold';
@@ -1222,7 +1255,7 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
       $('penUndoBtn').onclick = () => app.surfaces.problem?.undo();
       $('penEraserBtn').onclick = () => { app.penEraser = !app.penEraser; app.penOn = true; updatePenUI(); };
       $('penClearBtn').onclick = () => app.surfaces.problem?.clear();
-      $('stylusOnlyBtn').onclick = () => { app.stylusOnly = !app.stylusOnly; $('stylusOnlyBtn').textContent = app.stylusOnly ? '펜전용 ON' : '손가락 허용'; };
+      $('stylusOnlyBtn').onclick = () => { app.stylusOnly = !app.stylusOnly; $('stylusOnlyBtn').textContent = app.stylusOnly ? '펜전용 ON' : '손가락 허용'; updatePenUI(); };
       $('clearHighlightsBtn').onclick = () => { app.state.highlights = []; saveProbState(); renderProblem(); };
 
       document.querySelectorAll('.note-color-btn').forEach(b => b.onclick = () => { app.noteColor = b.dataset.notecolor; });
@@ -1243,7 +1276,7 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
 
       document.body.addEventListener('click', (e) => {
         const trBtn = e.target.closest('.triage-btn');
-        if (trBtn && !app.penOn) {
+        if (trBtn) {
           const [numStr, mode] = trBtn.dataset.triage.split(':');
           const n = Number(numStr);
           app.state.triage[n] = (app.state.triage[n] === mode) ? '' : mode;
@@ -1252,8 +1285,8 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
           if (heldCount === 2 && !app.twoChoiceHandle) toast('⚖️ 2지선다 보류 2개 감지! 상단 [⏱️ 2지선다 30초]를 눌러보세요.');
           return;
         }
-        const chBtn = e.target.closest('.choice-btn');
-        if (chBtn && !app.penOn) { app.state.picked = Number(chBtn.dataset.choice); saveProbState(); renderProblem(); return; }
+        const chBtn = e.target.closest('.choice-num-btn');
+        if (chBtn) { app.state.picked = Number(chBtn.dataset.choice); saveProbState(); renderProblem(); return; }
         const delHl = e.target.closest('[data-delhl]');
         if (delHl) { app.state.highlights = app.state.highlights.filter(h => h.id !== delHl.dataset.delhl); saveProbState(); renderProblem(); return; }
         const mark = e.target.closest('.ch-mark');
