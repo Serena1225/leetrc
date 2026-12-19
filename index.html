@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET 추리논증 · 로직 아레나 v18.0</title>
+  <title>LEET 추리논증 · 로직 아레나 v18.1</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -178,7 +178,7 @@
           <button id="prevProbBtn" type="button" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold text-stone-700">이전</button>
           <button id="probCounterBtn" type="button" class="px-2.5 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 border border-forest-200 text-xs font-extrabold text-forest-900 transition" title="문항 번호로 바로 이동"><span id="probCounterLabel">1 / 1</span> ▾</button>
           <button id="nextProbBtn" type="button" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold text-stone-700">다음</button>
-          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200 shrink-0">추리논증 v18.0</span>
+          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200 shrink-0">추리논증 v18.1</span>
           <span id="headerProbTitle" class="hidden sm:inline text-xs font-bold text-stone-500 truncate max-w-xs ml-1">로직 아레나 데모</span>
           <button id="toggleConceptBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-forest-50 border border-forest-200 text-forest-800 text-[11px] font-bold">원리</button>
         </div>
@@ -1331,8 +1331,7 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
 [원문 문제]
 발문: ${p.stem}
 제시문: ${p.passage}
-${p.bogi ? '<보기>
-' + p.bogi : ''}
+${p.bogi ? '<보기>\n' + p.bogi : ''}
 
 [출력 JSON 스키마]
 {
