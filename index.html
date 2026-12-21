@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET 추리논증 · 로직 아레나 v22.0</title>
+  <title>LEET 추리논증 · 로직 아레나 v24.1</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -183,7 +183,7 @@
           <button id="prevProbBtn" type="button" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold text-stone-700">이전</button>
           <button id="probCounterBtn" type="button" class="px-2.5 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 border border-forest-200 text-xs font-extrabold text-forest-900 transition" title="문항 번호로 바로 이동"><span id="probCounterLabel">1 / 1</span> ▾</button>
           <button id="nextProbBtn" type="button" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold text-stone-700">다음</button>
-          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200 shrink-0">추리논증 v22.0</span>
+          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200 shrink-0">추리논증 v24.1</span>
           <span id="headerProbTitle" class="hidden sm:inline text-xs font-bold text-stone-500 truncate max-w-xs ml-1">로직 아레나 데모</span>
           <button id="toggleConceptBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-forest-50 border border-forest-200 text-forest-800 text-[11px] font-bold">원리</button>
         </div>
@@ -463,15 +463,32 @@
             <button id="closePdfPickerBtn" type="button" class="text-[11px] font-bold text-stone-400 hover:text-stone-700">접기 ✕</button>
           </div>
           <div class="flex flex-wrap gap-1.5"><button type="button" data-pdfname="2027.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2027</button><button type="button" data-pdfname="2026.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2026</button><button type="button" data-pdfname="2025.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2025</button><button type="button" data-pdfname="2024.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2024</button><button type="button" data-pdfname="2023.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2023</button><button type="button" data-pdfname="2022.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2022</button><button type="button" data-pdfname="2021.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2021</button><button type="button" data-pdfname="2020.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2020</button><button type="button" data-pdfname="2019.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2019</button><button type="button" data-pdfname="2018.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2018</button><button type="button" data-pdfname="2017.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2017</button><button type="button" data-pdfname="2016.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2016</button><button type="button" data-pdfname="2015.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2015</button><button type="button" data-pdfname="2014.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2014</button><button type="button" data-pdfname="2013.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2013</button><button type="button" data-pdfname="2012.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2012</button><button type="button" data-pdfname="2011.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2011</button><button type="button" data-pdfname="2010.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2010</button><button type="button" data-pdfname="2009.pdf" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2009</button><button type="button" data-pdfname="2009_pre" class="load-pdf-btn px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-sage-100 hover:border-forest-500 text-stone-700 text-[11px] font-bold transition">2009예비</button></div>
-          <div class="flex flex-wrap gap-1.5 pt-1 border-t border-cream-200">
+          <div id="specialPdfBtnsRow" class="flex flex-wrap gap-1.5 pt-1 border-t border-cream-200">
+            <button type="button" data-pdfname="맥스웰의 도깨비[2].pdf" class="load-pdf-btn px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-950 text-[11px] font-bold">📊 맥스웰의 도깨비</button>
+            <button type="button" data-pdfname="뻔한 주제[4].pdf" class="load-pdf-btn px-2.5 py-1 rounded-lg bg-sage-50 border border-sage-300 text-forest-900 text-[11px] font-bold">📄 뻔한 주제</button>
+            <button type="button" data-pdfname="성지순례 2 (1).pdf" class="load-pdf-btn px-2.5 py-1 rounded-lg bg-sage-50 border border-sage-300 text-forest-900 text-[11px] font-bold">🌟 성지순례 2</button>
+            <button type="button" data-pdfname="성지순례_하버마스.pdf" class="load-pdf-btn px-2.5 py-1 rounded-lg bg-sage-50 border border-sage-300 text-forest-900 text-[11px] font-bold">🌟 성지순례_하버마스</button>
+            <button type="button" data-pdfname="성지순례1_20260108.pdf" class="load-pdf-btn px-2.5 py-1 rounded-lg bg-sage-50 border border-sage-300 text-forest-900 text-[11px] font-bold">🌟 성지순례1</button>
+            <button type="button" data-pdfname="성지순례6_ai 해고의 함정.pdf" class="load-pdf-btn px-2.5 py-1 rounded-lg bg-sage-50 border border-sage-300 text-forest-900 text-[11px] font-bold">🌟 성지순례6 AI해고</button>
+            <button type="button" data-pdfname="성지순례7_역설들.pdf" class="load-pdf-btn px-2.5 py-1 rounded-lg bg-sage-50 border border-sage-300 text-forest-900 text-[11px] font-bold">🌟 성지순례7 역설들</button>
+            <button type="button" data-pdfname="셀라스.pdf" class="load-pdf-btn px-2.5 py-1 rounded-lg bg-sage-50 border border-sage-300 text-forest-900 text-[11px] font-bold">📄 셀라스</button>
+            <button type="button" data-pdfname="인과적 선점 (1).pdf" class="load-pdf-btn px-2.5 py-1 rounded-lg bg-sage-50 border border-sage-300 text-forest-900 text-[11px] font-bold">📄 인과적 선점</button>
             <button type="button" data-pdfname="전개년 논리퀴즈의 추월차선_leet[7].pdf" class="load-pdf-btn px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-bold">🧩 논리퀴즈 추월차선</button>
             <button type="button" data-pdfname="그래프 개념어_메가로스쿨 이해황t[2].pdf" class="load-pdf-btn px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold">📈 그래프 개념어 16+α</button>
             <button type="button" data-pdfname="[국과수] 극한과 미분을 중심으로.pdf" class="load-pdf-btn px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold">📐 국과수 극한·미분</button>
           </div>
-          <div class="flex items-center gap-2 pt-1">
-            <input id="customPdfPathInput" type="text" placeholder="pdfs/ 폴더 안 파일명 직접 입력 (예: 2026_추리논증.pdf)" class="flex-1 rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs" />
+          <div id="mockPdfBtnsRow" class="flex flex-wrap gap-1.5 pt-1 border-t border-cream-200 items-center">
+            <span class="text-[10.5px] font-extrabold text-amber-900 mr-1">🎯 2027 모의고사:</span>
+            <button type="button" data-pdfname="mock_1" class="load-pdf-btn px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-950 text-[11px] font-bold">1회차</button>
+            <button type="button" data-pdfname="mock_2" class="load-pdf-btn px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-950 text-[11px] font-bold">2회차</button>
+            <button type="button" data-pdfname="mock_3" class="load-pdf-btn px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-950 text-[11px] font-bold">3회차</button>
+            <button type="button" data-pdfname="mock_4" class="load-pdf-btn px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-950 text-[11px] font-bold">4회차</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <input id="customPdfPathInput" type="text" placeholder="pdfs/ 하위 경로 포함 입력 (예: 전기추1.2/[국과수] 극한과 미분을 중심으로.pdf)" class="flex-1 min-w-[220px] rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs" />
             <button id="loadCustomPdfBtn" type="button" class="px-3 py-1.5 rounded-xl bg-forest-700 text-white text-xs font-extrabold">열기</button>
           </div>
+          <div class="text-[10.5px] text-stone-500">💡 깃허브 <code>pdfs/</code> 루트가 아니라 하위 폴더(예: <code>전기추1.2/</code>, <code>추리논증 2009~2026/</code>)에 올렸다면 위 입력창에 <code>폴더명/파일명.pdf</code>로 넣거나 <b>[📁 내 기기 PDF]</b>로 바로 여세요.</div>
           <div id="pdfMatchedPairBar" class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-cream-200 text-xs">
             <div id="pdfMatchedInfo" class="text-stone-600 font-bold">연도를 선택하면 문제지·정답표 파일명이 자동 매칭됩니다.</div>
             <div class="flex items-center gap-1.5">
@@ -2121,13 +2138,6 @@ ${p.bogi ? '<보기>\n' + p.bogi : ''}
         exam: "2013학년도 추리논증 (홀).pdf",
         ans: "2013학년도 추리논증 정답표.pdf"
       },
-      "2014": { exam: "2014학년도 추리논증 (홀).pdf", ans: "2014학년도 추리논증 정답표.pdf" },
-      "2015": { exam: "2015학년도 추리논증 (홀).pdf", ans: "2015학년도 추리논증 정답표.pdf" },
-      "2016": { exam: "2016학년도 추리논증 (홀).pdf", ans: "2016학년도 추리논증 정답표.pdf" },
-      "2017": { exam: "2017학년도 추리논증 (홀).pdf", ans: "2017학년도 추리논증 정답표.pdf" },
-      "2018": { exam: "2018학년도 추리논증 (홀).pdf", ans: "2018학년도 추리논증 정답표.pdf" },
-      "2019": { exam: "2019학년도 추리논증 (홀).pdf", ans: "2019학년도 추리논증 정답표.pdf" },
-      "2020": { exam: "2020학년도 추리논증 (홀).pdf", ans: "2020학년도 추리논증 정답표.pdf" },
       "2021": {
         exam: "2021학년도 추리논증 (홀).pdf",
         ans: "2021학년도 추리논증 정답표.pdf"
@@ -2152,11 +2162,37 @@ ${p.bogi ? '<보기>\n' + p.bogi : ''}
         exam: "2026_LEET_추리논증(홀수형).pdf",
         ans: "2026_LEET_추리논증_정답표.pdf"
       },
+      "2014": { exam: "2014학년도 추리논증 (홀).pdf", ans: "2014학년도 추리논증 정답표.pdf" },
+      "2015": { exam: "2015학년도 추리논증 (홀).pdf", ans: "2015학년도 추리논증 정답표.pdf" },
+      "2016": { exam: "2016학년도 추리논증 (홀).pdf", ans: "2016학년도 추리논증 정답표.pdf" },
+      "2017": { exam: "2017학년도 추리논증 (홀).pdf", ans: "2017학년도 추리논증 정답표.pdf" },
+      "2018": { exam: "2018학년도 추리논증 (홀).pdf", ans: "2018학년도 추리논증 정답표.pdf" },
+      "2019": { exam: "2019학년도 추리논증 (홀).pdf", ans: "2019학년도 추리논증 정답표.pdf" },
+      "2020": { exam: "2020학년도 추리논증 (홀).pdf", ans: "2020학년도 추리논증 정답표.pdf" },
       "2027": {
         exam: "2027 추리논증.pdf",
         ans: null
-      }
+      },
+      "mock_1": { exam: "LEET_추리논증_2027_1회차_모의고사.pdf", ans: null },
+      "mock_2": { exam: "LEET_추리논증_2027_2회차_모의고사.pdf", ans: null },
+      "mock_3": { exam: "LEET_추리논증_2027_3회차_모의고사.pdf", ans: null },
+      "mock_4": { exam: "LEET_추리논증_2027_4회차_모의고사.pdf", ans: null }
     };
+
+    const SPECIAL_PDF_FILES = [
+      { label: "맥스웰의 도깨비", file: "맥스웰의 도깨비[2].pdf", tag: "그래프·물리" },
+      { label: "뻔한 주제", file: "뻔한 주제[4].pdf", tag: "특강" },
+      { label: "성지순례 2", file: "성지순례 2 (1).pdf", tag: "성지순례" },
+      { label: "성지순례_하버마스", file: "성지순례_하버마스.pdf", tag: "성지순례" },
+      { label: "성지순례1", file: "성지순례1_20260108.pdf", tag: "성지순례" },
+      { label: "성지순례6 AI 해고", file: "성지순례6_ai 해고의 함정.pdf", tag: "성지순례" },
+      { label: "성지순례7 역설들", file: "성지순례7_역설들.pdf", tag: "성지순례" },
+      { label: "셀라스", file: "셀라스.pdf", tag: "특강" },
+      { label: "인과적 선점", file: "인과적 선점 (1).pdf", tag: "특강" },
+      { label: "그래프 개념어", file: "그래프 개념어_메가로스쿨 이해황t[2].pdf", tag: "그래프" },
+      { label: "국과수 극한·미분", file: "[국과수] 극한과 미분을 중심으로.pdf", tag: "그래프·수리" },
+      { label: "논리퀴즈 추월차선", file: "전개년 논리퀴즈의 추월차선_leet[7].pdf", tag: "논리퀴즈" }
+    ];
 
     function resolvePdfEntry(keyOrName) {
       const clean = String(keyOrName || "").replace(/\.pdf$/i, "").trim();
@@ -2199,12 +2235,35 @@ ${p.bogi ? '<보기>\n' + p.bogi : ''}
             if (entry.ans) candidates.push(`./pdfs/${entry.ans}`);
           }
           candidates.push(source);
+          const cleanName = decodeURIComponent(String(displayName || source || '')).replace(/^\.\/pdfs\//, '');
+          if (cleanName) {
+            candidates.push(
+              `./pdfs/${cleanName}`,
+              `./pdfs/전기추1.2/${cleanName}`,
+              `./pdfs/추리논증 2009~2026/${cleanName}`,
+              `./pdfs/큐나이 추리논증 모의고사/${cleanName}`
+            );
+          }
           let lastErr = null;
-          for (const url of candidates) {
+          const tried = new Set();
+          for (const rawUrl of candidates) {
+            const variants = [rawUrl];
             try {
-              pdfDoc = await pdfjsLib.getDocument(encodeURI(url)).promise;
-              break;
-            } catch (e) { lastErr = e; }
+              const dec = decodeURIComponent(rawUrl);
+              if (dec !== rawUrl) variants.push(dec);
+              variants.push(encodeURI(dec));
+            } catch (e) {
+              variants.push(encodeURI(rawUrl));
+            }
+            for (const url of variants) {
+              if (tried.has(url)) continue;
+              tried.add(url);
+              try {
+                pdfDoc = await pdfjsLib.getDocument(url).promise;
+                break;
+              } catch (e) { lastErr = e; }
+            }
+            if (pdfDoc) break;
           }
           if (!pdfDoc) throw lastErr || new Error('PDF not found');
         } else {
@@ -2245,9 +2304,11 @@ ${p.bogi ? '<보기>\n' + p.bogi : ''}
         if (ic.width > 0 && ic.height > 0) mctx.drawImage(ic, 0, 0, merged.width, merged.height);
         const b64 = merged.toDataURL('image/jpeg', 0.85).split(',')[1];
         const focus = ($('pdfAiFocusInput').value || '').trim();
+        const isGraphDoc = /그래프|극한|미분|맥스웰|도깨비|국과수/.test((app.pdf.key || '') + ' ' + focus);
 
         const prompt = `당신은 LEET 추리논증 만점자이자 인지과학 기반 논리 코치입니다.
 첨부된 이미지는 학생이 **실제 기출/특강 PDF 시험지 위에 애플펜슬로 직접 밑줄·동그라미·소거(X)·체크한 화면**입니다.
+${isGraphDoc ? '※ 이 자료는 그래프·도표·수식 비중이 높으므로 축(X/Y축)·단위·기울기·변곡점·구간별 증감·경계값과 학생의 표기/체크를 최우선으로 정밀 판독하세요.' : ''}
 ${focus ? `학생이 특히 분석을 요청한 대상: "${focus}"` : '이미지에서 학생이 필기하거나 체크한 문항을 중심으로 분석하세요.'}
 
 학생의 실제 손글씨/체크 흔적을 정확히 읽어내고, 반드시 아래 형식의 **순수 JSON 객체 하나만** 출력하세요.
