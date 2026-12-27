@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET 추리논증 · 로직 아레나 v24.2</title>
+  <title>LEET 추리논증 · 로직 아레나 v25.0</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -85,6 +85,16 @@
     .api-mask { -webkit-text-security: disc; text-security: disc; }
     .choice-eliminated { opacity: 0.45; text-decoration: line-through; background-color: #f5f5f4 !important; }
     .choice-hold { background-color: #fffbeb !important; border-color: #f59e0b !important; box-shadow: 0 0 0 2px rgba(245,158,11,0.18); }
+    .ev-locate-mark {
+      background: linear-gradient(180deg, rgba(254, 240, 138, 0.35) 0%, rgba(250, 204, 21, 0.78) 100%);
+      border-bottom: 2.5px solid #d97706;
+      color: #183223;
+      font-weight: 700;
+      border-radius: 4px;
+      padding: 1px 3px;
+      scroll-margin-top: 90px;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.32);
+    }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}</script>
@@ -183,7 +193,7 @@
           <button id="prevProbBtn" type="button" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold text-stone-700">이전</button>
           <button id="probCounterBtn" type="button" class="px-2.5 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 border border-forest-200 text-xs font-extrabold text-forest-900 transition" title="문항 번호로 바로 이동"><span id="probCounterLabel">1 / 1</span> ▾</button>
           <button id="nextProbBtn" type="button" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold text-stone-700">다음</button>
-          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200 shrink-0">추리논증 v24.2</span>
+          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200 shrink-0">추리논증 v25.0</span>
           <span id="headerProbTitle" class="hidden sm:inline text-xs font-bold text-stone-500 truncate max-w-xs ml-1">로직 아레나 데모</span>
           <button id="toggleConceptBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-forest-50 border border-forest-200 text-forest-800 text-[11px] font-bold">원리</button>
         </div>
@@ -1287,12 +1297,82 @@
       $('confAlertBadge').classList.toggle('hidden', !isHyperErr);
     }
 
-    function renderTraceRef() {
+    function highlightEvidenceInText(rawText, quote) {
+      if (!rawText) return '';
+      const qRaw = String(quote || '').trim().replace(/^[""''「『]+|[""''」』]+$/g, '').trim();
+      if (!qRaw || qRaw.length < 4) return esc(rawText);
+
+      // 1) Direct exact match
+      let idx = rawText.indexOf(qRaw);
+      let matchLen = qRaw.length;
+
+      // 2) Whitespace-insensitive match (handles PDF linebreaks & spacing differences)
+      if (idx === -1) {
+        const cleanQ = qRaw.replace(/\.{2,}|…/g, ' ').trim();
+        const segs = cleanQ.split(/\s+/).filter(s => s.length >= 2);
+        const normChars = [];
+        const origIdxMap = [];
+        for (let i = 0; i < rawText.length; i++) {
+          if (!/\s/.test(rawText[i])) {
+            normChars.push(rawText[i]);
+            origIdxMap.push(i);
+          }
+        }
+        const normText = normChars.join('');
+        const qNoSpace = qRaw.replace(/[\s.…]+/g, '');
+        let nIdx = qNoSpace.length >= 4 ? normText.indexOf(qNoSpace) : -1;
+        let nLen = qNoSpace.length;
+        // Fallback: try longest core chunk if full quote had minor paraphrase
+        if (nIdx === -1 && qNoSpace.length >= 12) {
+          const sub1 = qNoSpace.slice(0, Math.min(20, Math.floor(qNoSpace.length * 0.6)));
+          const sub2 = qNoSpace.slice(Math.max(0, qNoSpace.length - 18));
+          if (sub1.length >= 6 && normText.indexOf(sub1) !== -1) {
+            nIdx = normText.indexOf(sub1); nLen = sub1.length;
+          } else if (sub2.length >= 6 && normText.indexOf(sub2) !== -1) {
+            nIdx = normText.indexOf(sub2); nLen = sub2.length;
+          }
+        }
+        if (nIdx !== -1 && origIdxMap[nIdx] !== undefined) {
+          idx = origIdxMap[nIdx];
+          const endOrig = origIdxMap[Math.min(origIdxMap.length - 1, nIdx + nLen - 1)];
+          matchLen = (endOrig - idx) + 1;
+        }
+      }
+
+      if (idx === -1) return esc(rawText);
+      return esc(rawText.slice(0, idx)) +
+        `<mark id="activeEvidenceMark" class="ev-locate-mark">${esc(rawText.slice(idx, idx + matchLen))}</mark>` +
+        esc(rawText.slice(idx + matchLen));
+    }
+
+    function renderTraceRef(activeEv) {
       const p = curProblem();
+      const quote = activeEv?.quote || '';
+      const label = activeEv?.label || '';
+      const loc = activeEv?.loc || '';
+
+      let passageHtml = '';
+      if (p.passage) {
+        const paras = p.passage.split(/\n\s*\n/).filter(Boolean);
+        if (paras.length > 1) {
+          passageHtml = paras.map((para, i) => `
+            <div class="space-y-1">
+              <span class="inline-block text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sage-100 text-forest-800">${i + 1}문단</span>
+              <div class="whitespace-pre-line">${highlightEvidenceInText(para, quote)}</div>
+            </div>`).join('<div class="my-2 border-t border-cream-100"></div>');
+        } else {
+          passageHtml = `<div class="whitespace-pre-line">${highlightEvidenceInText(p.passage, quote)}</div>`;
+        }
+      }
+
       $('traceRefContent').innerHTML = `
-        <div class="rounded-xl bg-sage-50 border-l-4 border-l-forest-800 p-3 font-extrabold text-stone-900 leading-relaxed">${esc(p.stem || '')}</div>
-        ${p.passage ? `<div class="rounded-xl bg-white border border-cream-200 p-3.5 text-stone-800 leading-[1.8] whitespace-pre-line">${esc(p.passage)}</div>` : ''}
-        ${p.bogi ? `<div class="rounded-xl bg-amber-50/60 border border-amber-200 p-3 text-stone-800 leading-relaxed whitespace-pre-line"><div class="font-extrabold text-amber-900 mb-1">&lt;보기&gt;</div>${esc(p.bogi)}</div>` : ''}
+        ${quote ? `<div class="rounded-xl bg-amber-100/90 border border-amber-300 px-3 py-2 flex items-center justify-between gap-2 text-[11px] font-extrabold text-amber-950">
+          <span>📍 근거 하이라이트: ${esc(label)}${loc ? ' · ' + esc(loc) : ''}</span>
+          <button type="button" id="clearEvLocateBtn" class="px-2 py-0.5 rounded bg-white text-amber-900 border border-amber-300 text-[10px]">해제</button>
+        </div>` : ''}
+        <div class="rounded-xl bg-sage-50 border-l-4 border-l-forest-800 p-3 font-extrabold text-stone-900 leading-relaxed">${highlightEvidenceInText(p.stem || '', quote)}</div>
+        ${p.passage ? `<div class="rounded-xl bg-white border border-cream-200 p-3.5 text-stone-800 leading-[1.85] space-y-2">${passageHtml}</div>` : ''}
+        ${p.bogi ? `<div class="rounded-xl bg-amber-50/60 border border-amber-200 p-3 text-stone-800 leading-relaxed whitespace-pre-line"><div class="font-extrabold text-amber-900 mb-1">&lt;보기&gt;</div>${highlightEvidenceInText(p.bogi, quote)}</div>` : ''}
         ${(p.choices || []).length ? `<div class="space-y-1.5">${p.choices.map((c, i) => {
           const n = i + 1;
           const isAns = p.answer === n;
@@ -1303,6 +1383,18 @@
           return `<div class="rounded-xl border p-2.5 leading-snug ${cls}"><span class="font-extrabold mr-1.5">${CIRCLED[i]}</span>${esc(c)}</div>`;
         }).join('')}</div>` : ''}
       `;
+
+      const clrBtn = $('clearEvLocateBtn');
+      if (clrBtn) clrBtn.onclick = () => renderTraceRef(null);
+
+      if (quote) {
+        const mark = $('activeEvidenceMark');
+        if (mark) {
+          setTimeout(() => mark.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+        } else {
+          toast('지문 원문에서 정확히 일치하는 구절을 찾지 못해 위치 정보만 표시했습니다.', 'warn');
+        }
+      }
     }
 
         function renderExtracted() {
@@ -1322,13 +1414,25 @@
       const b = $('gradeBanner'), p = curProblem();
       if (!app.state.graded || !p.answer) { b.classList.add('hidden'); return; }
       const ok = app.state.picked === p.answer;
+      const hasAi = Boolean(app.state.aiVerify);
       b.classList.remove('hidden');
       b.className = ok
-        ? 'rounded-2xl p-3.5 text-xs font-extrabold border bg-forest-100 border-forest-400 text-forest-950'
-        : 'rounded-2xl p-3.5 text-xs font-extrabold border bg-rose-50 border-rose-300 text-rose-900';
-      b.textContent = ok
-        ? `✅ 정답 (${CIRCLED[p.answer - 1]}) — [✨ AI 사고추적]으로 논리 비약이 없었는지 검증해 보세요.`
-        : `❌ 오답 (내 선택: ${app.state.picked ? CIRCLED[app.state.picked - 1] : '미선택'} / 정답: ${CIRCLED[p.answer - 1]}) — 아래 2지선다 1줄 이유를 적고 [✨ AI 사고추적]을 눌러보세요!`;
+        ? 'rounded-2xl p-3.5 text-xs font-extrabold border bg-forest-100 border-forest-400 text-forest-950 flex flex-wrap items-center justify-between gap-2'
+        : 'rounded-2xl p-3.5 text-xs font-extrabold border bg-rose-50 border-rose-300 text-rose-900 flex flex-wrap items-center justify-between gap-2';
+      const msg = ok
+        ? `✅ 정답 (${CIRCLED[p.answer - 1]}) — 지문 근거 위치와 만점자의 추론·비판적 사고 과정을 점검해 보세요.`
+        : `❌ 오답 (내 선택: ${app.state.picked ? CIRCLED[app.state.picked - 1] : '미선택'} / 정답: ${CIRCLED[p.answer - 1]}) — 선지별 문제 장치·판단 기준·지문 근거를 바로 확인하세요.`;
+      b.innerHTML = `<span>${msg}</span>
+        <button type="button" id="bannerGoTraceBtn" class="px-3 py-1.5 rounded-xl bg-forest-900 hover:bg-forest-950 text-amber-300 text-[11px] font-extrabold shadow-xs shrink-0">${hasAi ? '🧭 지문 근거·만점자 사고 보기' : '✨ 만점자 사고·지문 근거 분석'}</button>`;
+      $('bannerGoTraceBtn').onclick = () => {
+        if (app.state.aiVerify) {
+          switchStage('stageTrace');
+          $('traceRefPane').classList.remove('hidden');
+          renderTraceRef(null);
+        } else {
+          callGeminiVerify();
+        }
+      };
     }
 
     /* ==================== AI THOUGHT TRACKING ==================== */
@@ -1339,9 +1443,12 @@
       const triage = app.state.triage || {};
       const held = Object.entries(triage).filter(([,v]) => v==='hold').map(([k]) => CIRCLED[k-1]).join(', ') || '(없음)';
       const elim = Object.entries(triage).filter(([,v]) => v==='elim').map(([k]) => CIRCLED[k-1]).join(', ') || '(없음)';
-      return `당신은 LEET 추리논증 만점자이자 분석철학 기반 논리 코치입니다.
-학생의 선지 소거·보류 상태, 2지선다 판단 이유, 형광펜, 손글씨를 바탕으로 **① 각 선지가 왜 참/거짓인지 엄밀한 논리 판단**, **② 학생이 걸린 고유 착각 패턴**, **③ 단계별 사고 추적**을 제시하세요.
-반드시 **순수 JSON 객체 하나만** 출력하세요.
+      const hasBogi = Boolean((p.bogi || '').trim());
+      return `당신은 LEET 추리논증 전국 수석(만점자)이자 교육공학·인지과학 기반 논리 코치입니다.
+학생이 정답을 확인하면서 **만점자의 추론적 사고 과정과 비판적 사고 과정**을 그대로 체화하고, **각 선지(또는 <보기> ㄱ·ㄴ·ㄷ·ㄹ)별로 지문 어디에 근거가 있는지·문제의 장치가 무엇인지·찾을 내용이 무엇인지·판단 기준이 무엇인지**를 한눈에 파악할 수 있도록 분석하세요.
+- ${hasBogi ? '<보기>(ㄱ, ㄴ, ㄷ 등)가 있으므로 optionAnalysis에 반드시 모든 <보기> 항목(ㄱ, ㄴ, ㄷ, ㄹ)을 각각 빠짐없이 분석하세요.' : 'optionAnalysis에 반드시 모든 선지(①~⑤)를 각각 빠짐없이 분석하세요.'}
+- evidenceQuote는 지문 원문에서 **철자·조사 변경 없이 그대로** 핵심 근거 구절(15~55자)을 발췌하세요(앱이 지문 안에서 자동 하이라이트합니다).
+- 반드시 **순수 JSON 객체 하나만** 출력하세요.
 
 [문제]
 발문: ${p.stem}
@@ -1362,8 +1469,18 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
 [필수 출력 JSON 스키마]
 {
   "evidenceScore": 85,
-  "trapPattern": "필요·충분조건 혼동 | 상식 보충 | 논점 이탈 | 양화사·범위 착오 | 완벽 일치 중 택1",
-  "verdict": "학생의 2지선다 판단에 대한 핵심 피드백 2~3문장",
+  "trapPattern": "필요·충분조건 혼동 | 상식 보충 | 논점 이탈 | 양화사·범위 착오 | 예외 조항 누락 | 완벽 일치 중 택1",
+  "verdict": "학생의 판단에 대한 핵심 피드백 2~3문장",
+  "inferentialThinking": [
+    { "phase": "1. 조건·규칙 추출", "detail": "만점자가 지문에서 먼저 고정하는 핵심 조건·규정·변수 관계" },
+    { "phase": "2. 구조화·연쇄 추론", "detail": "전제/규칙을 결합해 필연적으로 도출되는 중간 결론" },
+    { "phase": "3. 경계·예외 확정", "detail": "단서 조항·양화사(모든/어떤/반드시)·경우의 수 경계 확인" }
+  ],
+  "criticalThinking": [
+    { "phase": "1. 쟁점·결론 식별", "detail": "논증의 핵심 주장과 이를 떠받치는 논거의 연결 고리" },
+    { "phase": "2. 숨은 전제·반례 점검", "detail": "지문이 전제하는 암묵적 가정, 교란변인, 반례 가능성 평가" },
+    { "phase": "3. 출제자 함정 역추적", "detail": "수험생이 상식·직관으로 비약하도록 설계된 매력적 오답 장치 간파" }
+  ],
   "thoughtTrace": [
     {
       "step": "1단계 · 조건/규칙 추출",
@@ -1373,22 +1490,26 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
       "tip": "다음에 안 걸리기 위한 1줄 행동 지침"
     }
   ],
-  "quizMethod": "이 문제에 최적화된 풀이법(예: 불사조/불가조/동치미/인접행렬/표/순서 등)과 왜 이 풀이법을 써야 하는지(지문 속 결정적 트리거 문구) 2문장",
+  "quizMethod": "이 문제에 최적화된 풀이법과 지문 속 결정적 트리거 문구 2문장",
   "stepByStepGuide": [
-    "1단계(조건 기호화·표 세팅): 어떤 축/표/기호로 조건을 정리해야 하는지 구체적으로 설명",
+    "1단계(조건 기호화·표 세팅): 어떤 축/표/기호로 조건을 정리해야 하는지",
     "2단계(결정적 출발점 Anchor): 가장 제약이 큰 조건을 먼저 고정하는 과정",
-    "3단계(경우의 수 분기·모순 소거): 가능한 경우를 2~4개로 나누고 모순을 쳐내는 과정",
+    "3단계(경우의 수 분기·모순 소거): 가능한 경우를 나누고 모순을 쳐내는 과정",
     "4단계(최종 확정): 남은 경우에서 선지/보기의 참·거짓을 확정하는 과정"
   ],
-  "wrongDiagnosis": "학생이 틀렸거나 막혔을 때를 위한 초상세 오답 처방전(어느 분기점에서 잘못 가정했는지, 다음에 같은 유형을 만나면 무엇부터 손대야 하는지 3~4문장)",
+  "wrongDiagnosis": "학생이 틀렸거나 막혔을 때를 위한 오답 처방전 2~3문장",
   "logicFlow": "전제/규칙 → 논리 변환 → 결론 2~3줄 도식",
   "optionAnalysis": [
     {
       "num": 1,
       "label": "① 또는 ㄱ",
       "truth": "TRUE | FALSE",
-      "errorType": "정답 / 전건부정 / 후건긍정 / 필요충분혼동 / 상식보충 / 조건누락 / 단정불가",
-      "evidenceQuote": "판단의 직접 근거가 되는 지문 구절",
+      "errorType": "정답 / 전건부정 / 후건긍정 / 필요충분혼동 / 예외누락 / 주체뒤바꿈 / 범위확대 / 상식보충 / 단정불가",
+      "evidenceLocation": "예: 2문단 3번째 문장 / [규칙] 제2조 ②항",
+      "evidenceQuote": "지문 원문에서 그대로 발췌한 핵심 근거 문장(원문 일치)",
+      "trapDevice": "출제자가 심어둔 문제의 장치 (예: '단서 조항의 예외를 의도적으로 생략함')",
+      "targetToFind": "선지/보기를 읽고 지문에서 바로 찾아야 할 내용 (예: '예외 조건의 사후 통제 주체')",
+      "judgementCriteria": "정오를 확정하는 기준 (예: '요건 A와 B를 모두 충족해야 참, 하나라도 누락되면 거짓')",
       "reason": "왜 참/거짓인지 1~2문장 엄밀 판단"
     }
   ]
@@ -1475,7 +1596,8 @@ ${(p.choices || []).map((c, i) => `${i+1}) ${c}`).join('\n')}
         saveProbState();
         renderTraceAndExplain();
         switchStage('stageTrace');
-        toast('✨ AI 사고추적 및 선지 정오 분석 완료!');
+        if (window.innerWidth >= 1024) $('traceRefPane').classList.remove('hidden');
+        toast('✨ 만점자 사고과정·선지별 지문 근거 분석 완료!');
       } catch (err) {
         toast('AI 호출 오류: ' + err.message, 'error');
       } finally {
@@ -1594,6 +1716,29 @@ ${p.bogi ? '<보기>\n' + p.bogi : ''}
             </div>
             <p class="text-sm leading-relaxed text-forest-100">${esc(v.verdict || '')}</p>
           </div>
+          ${(Array.isArray(v.inferentialThinking) && v.inferentialThinking.length) || (Array.isArray(v.criticalThinking) && v.criticalThinking.length) ? `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${Array.isArray(v.inferentialThinking) && v.inferentialThinking.length ? `
+            <div class="rounded-2xl bg-white border-2 border-forest-300 p-4 text-xs space-y-2 shadow-2xs">
+              <div class="font-extrabold text-forest-950 text-sm flex items-center gap-1.5">🧠 만점자의 추론적 사고 과정</div>
+              <div class="space-y-1.5">${v.inferentialThinking.map(it => `
+                <div class="rounded-xl bg-forest-50/70 border border-forest-200/70 p-2.5 leading-relaxed">
+                  <div class="font-extrabold text-forest-900 text-[11px] mb-0.5">${esc(it.phase || '')}</div>
+                  <div class="text-stone-800">${esc(it.detail || '')}</div>
+                </div>`).join('')}
+              </div>
+            </div>` : ''}
+            ${Array.isArray(v.criticalThinking) && v.criticalThinking.length ? `
+            <div class="rounded-2xl bg-white border-2 border-amber-300 p-4 text-xs space-y-2 shadow-2xs">
+              <div class="font-extrabold text-amber-950 text-sm flex items-center gap-1.5">🔍 만점자의 비판적 사고 과정</div>
+              <div class="space-y-1.5">${v.criticalThinking.map(ct => `
+                <div class="rounded-xl bg-amber-50/70 border border-amber-200/80 p-2.5 leading-relaxed">
+                  <div class="font-extrabold text-amber-950 text-[11px] mb-0.5">${esc(ct.phase || '')}</div>
+                  <div class="text-stone-800">${esc(ct.detail || '')}</div>
+                </div>`).join('')}
+              </div>
+            </div>` : ''}
+          </div>` : ''}
           ${v.quizMethod ? `<div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-xs space-y-1">
             <div class="font-extrabold text-emerald-950">🧩 최적 풀이법 &amp; 트리거</div>
             <p class="text-emerald-900 leading-relaxed whitespace-pre-line">${esc(v.quizMethod)}</p>
@@ -1633,16 +1778,28 @@ ${p.bogi ? '<보기>\n' + p.bogi : ''}
       let html = '';
       if (v && Array.isArray(v.optionAnalysis) && v.optionAnalysis.length) {
         html += `<div class="space-y-2.5">
-          <div class="text-sm font-extrabold text-forest-950">⚖️ 선지·보기별 정오 판별표</div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-sm font-extrabold text-forest-950">⚖️ 선지·보기별 정오 판별 · 문제 장치 · 지문 근거 위치</div>
+            <span class="text-[11px] font-bold text-forest-800">💡 각 카드의 [📍 지문에서 근거 찾기]를 누르면 좌측 원문에서 해당 문장이 바로 하이라이트됩니다.</span>
+          </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            ${v.optionAnalysis.map(o => `
-              <div class="rounded-2xl border ${o.truth === 'TRUE' ? 'border-forest-500 bg-forest-50/60' : 'border-cream-200 bg-white'} p-4 text-xs space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="font-extrabold text-stone-900 text-sm">${esc(o.label || (CIRCLED[(o.num||1)-1] || (o.num + '번')))}</span>
-                  <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold ${o.truth === 'TRUE' ? 'bg-forest-700 text-white' : 'bg-rose-100 text-rose-800'}">${o.truth === 'TRUE' ? '⭕ 참 · ' : '❌ 거짓 · '}${esc(o.errorType || '')}</span>
+            ${v.optionAnalysis.map((o, idx) => `
+              <div class="rounded-2xl border ${o.truth === 'TRUE' ? 'border-forest-500 bg-forest-50/60' : 'border-cream-200 bg-white'} p-4 text-xs space-y-2 shadow-2xs">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-extrabold text-stone-900 text-sm">${esc(o.label || (CIRCLED[(o.num||1)-1] || (o.num + '번')))}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold ${o.truth === 'TRUE' ? 'bg-forest-700 text-white' : 'bg-rose-100 text-rose-800'}">${o.truth === 'TRUE' ? '⭕ 참 · ' : '❌ 거짓 · '}${esc(o.errorType || '')}</span>
+                  </div>
+                  ${o.evidenceQuote ? `<button type="button" data-locate-ev="${idx}" class="locate-ev-btn px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-[10.5px] font-extrabold transition">📍 지문에서 근거 찾기</button>` : ''}
                 </div>
-                ${o.evidenceQuote ? `<div class="text-[11px] text-forest-900 bg-sage-100 rounded-lg px-2.5 py-1">📌 근거: "${esc(o.evidenceQuote)}"</div>` : ''}
-                <p class="text-stone-700 leading-relaxed">${esc(o.reason || '')}</p>
+                ${(o.evidenceLocation || o.evidenceQuote) ? `<div class="rounded-xl bg-sage-100/90 border border-sage-200 px-2.5 py-1.5 space-y-0.5 text-[11px]">
+                  ${o.evidenceLocation ? `<div class="font-extrabold text-forest-900">📌 근거 위치: ${esc(o.evidenceLocation)}</div>` : ''}
+                  ${o.evidenceQuote ? `<div class="text-stone-700">"${esc(o.evidenceQuote)}"</div>` : ''}
+                </div>` : ''}
+                ${o.trapDevice ? `<div class="rounded-xl bg-rose-50/70 border border-rose-200/80 px-2.5 py-1.5 text-[11px]"><span class="font-extrabold text-rose-900">⚙️ 문제의 장치:</span> <span class="text-rose-950">${esc(o.trapDevice)}</span></div>` : ''}
+                ${o.targetToFind ? `<div class="rounded-xl bg-amber-50/70 border border-amber-200/80 px-2.5 py-1.5 text-[11px]"><span class="font-extrabold text-amber-950">🔎 찾을 내용:</span> <span class="text-stone-800">${esc(o.targetToFind)}</span></div>` : ''}
+                ${o.judgementCriteria ? `<div class="rounded-xl bg-forest-50/80 border border-forest-200 px-2.5 py-1.5 text-[11px]"><span class="font-extrabold text-forest-900">⚖️ 판단 기준:</span> <span class="text-stone-800">${esc(o.judgementCriteria)}</span></div>` : ''}
+                <p class="text-stone-700 leading-relaxed pt-0.5"><b class="text-stone-900">판정:</b> ${esc(o.reason || '')}</p>
               </div>`).join('')}
           </div>
         </div>`;
@@ -2338,8 +2495,18 @@ ${focus ? `학생이 특히 분석을 요청한 대상: "${focus}"` : '이미지
     "2단계: 결정적 추론 및 경우의 수/반례 처리",
     "3단계: 정답 도출"
   ],
+  "inferentialThinking": ["1. 조건·규칙 추출", "2. 연쇄 추론·도출", "3. 경계·예외 확인"],
+  "criticalThinking": ["1. 핵심 쟁점·결론", "2. 숨은 전제·반례 점검", "3. 출제자 함정 간파"],
   "optionSummary": [
-    { "label": "① 또는 ㄱ", "truth": "TRUE | FALSE", "reason": "지문 근거 기반 1~2문장 엄밀 판단" }
+    {
+      "label": "① 또는 ㄱ",
+      "truth": "TRUE | FALSE",
+      "evidenceLocation": "지문 위치 (예: 2문단 3번째 문장)",
+      "trapDevice": "문제의 장치",
+      "targetToFind": "찾을 내용",
+      "judgementCriteria": "판단 기준",
+      "reason": "지문 근거 기반 1~2문장 엄밀 판단"
+    }
   ],
   "prescription": "다음에 이 유형을 만났을 때 학생이 취해야 할 1~2문장 실전 행동 처방"
 }`;
@@ -2380,10 +2547,22 @@ ${focus ? `학생이 특히 분석을 요청한 대상: "${focus}"` : '이미지
             <div class="font-extrabold text-forest-950">🪜 단계별 정석 풀이</div>
             ${v.stepByStepGuide.map((s, i) => `<div class="bg-cream-50 rounded-xl p-2 text-stone-800 leading-relaxed"><b class="text-forest-800 mr-1">${i+1}.</b>${esc(s)}</div>`).join('')}
           </div>` : ''}
+          ${Array.isArray(v.inferentialThinking) && v.inferentialThinking.length ? `<div class="rounded-2xl bg-forest-50 border border-forest-200 p-3 space-y-1">
+            <div class="font-extrabold text-forest-950">🧠 만점자 추론적 사고</div>
+            ${v.inferentialThinking.map(s => `<div class="text-stone-800 leading-relaxed">• ${esc(s)}</div>`).join('')}
+          </div>` : ''}
+          ${Array.isArray(v.criticalThinking) && v.criticalThinking.length ? `<div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 space-y-1">
+            <div class="font-extrabold text-amber-950">🔍 만점자 비판적 사고</div>
+            ${v.criticalThinking.map(s => `<div class="text-stone-800 leading-relaxed">• ${esc(s)}</div>`).join('')}
+          </div>` : ''}
           ${Array.isArray(v.optionSummary) ? `<div class="space-y-1.5">
-            <div class="font-extrabold text-forest-950">⚖️ 선지·보기 정오 판단</div>
-            ${v.optionSummary.map(o => `<div class="rounded-xl border ${o.truth==='TRUE'?'border-forest-500 bg-forest-50/60':'border-cream-200 bg-white'} p-2.5 space-y-0.5">
+            <div class="font-extrabold text-forest-950">⚖️ 선지·보기별 장치·근거·판단기준</div>
+            ${v.optionSummary.map(o => `<div class="rounded-xl border ${o.truth==='TRUE'?'border-forest-500 bg-forest-50/60':'border-cream-200 bg-white'} p-2.5 space-y-1">
               <div class="flex items-center justify-between"><b class="text-stone-900">${esc(o.label)}</b><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${o.truth==='TRUE'?'bg-forest-700 text-white':'bg-rose-100 text-rose-800'}">${o.truth==='TRUE'?'⭕ 참':'❌ 거짓'}</span></div>
+              ${o.evidenceLocation ? `<div class="text-[10.5px] font-bold text-forest-900">📌 위치: ${esc(o.evidenceLocation)}</div>` : ''}
+              ${o.trapDevice ? `<div class="text-[10.5px] text-rose-900"><b>⚙️ 장치:</b> ${esc(o.trapDevice)}</div>` : ''}
+              ${o.targetToFind ? `<div class="text-[10.5px] text-amber-950"><b>🔎 찾을 내용:</b> ${esc(o.targetToFind)}</div>` : ''}
+              ${o.judgementCriteria ? `<div class="text-[10.5px] text-forest-900"><b>⚖️ 판단 기준:</b> ${esc(o.judgementCriteria)}</div>` : ''}
               <p class="text-stone-700 leading-relaxed">${esc(o.reason)}</p>
             </div>`).join('')}
           </div>` : ''}
@@ -2657,6 +2836,19 @@ ${focus ? `학생이 특히 분석을 요청한 대상: "${focus}"` : '이미지
             }
           }
           if (!found) toast(`현재 열려 있지 않은 교재(${goW.dataset.gowrongbook || '다른 파일'})의 문항입니다. 해당 교재를 먼저 열어주세요.`, 'warn');
+          return;
+        }
+        const locBtn = e.target.closest('.locate-ev-btn');
+        if (locBtn && app.state?.aiVerify?.optionAnalysis) {
+          const item = app.state.aiVerify.optionAnalysis[Number(locBtn.dataset.locateEv)];
+          if (item) {
+            $('traceRefPane').classList.remove('hidden');
+            renderTraceRef({
+              quote: item.evidenceQuote || '',
+              label: item.label || (CIRCLED[(item.num || 1) - 1] || ''),
+              loc: item.evidenceLocation || ''
+            });
+          }
           return;
         }
         const oxBtn = e.target.closest('.ox-ans-btn');
