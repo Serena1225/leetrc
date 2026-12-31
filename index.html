@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET Reasoning Studio V2.7.1</title>
+  <title>LEET Reasoning Studio V2.7.2</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -110,7 +110,7 @@
           <div>
             <div class="flex items-center gap-2">
               <h1 class="text-lg font-extrabold tracking-tight">LEET Reasoning Studio</h1>
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">V2.7.1</span>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">V2.7.2</span>
             </div>
             <p class="text-xs text-forest-200 mt-0.5">추리논증 공부 · 5대 카테고리 · 만점자 사고추적</p>
           </div>
@@ -190,7 +190,7 @@
           <button id="prevProbBtn" type="button" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold text-stone-700">이전</button>
           <button id="probCounterBtn" type="button" class="px-2.5 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 border border-forest-200 text-xs font-extrabold text-forest-900 transition" title="문항 번호로 바로 이동"><span id="probCounterLabel">1 / 1</span> ▾</button>
           <button id="nextProbBtn" type="button" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-sage-100 text-xs font-extrabold text-stone-700">다음</button>
-          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200 shrink-0">LEET Reasoning V2.7.1</span>
+          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200 shrink-0">LEET Reasoning V2.7.2</span>
           <span id="headerProbTitle" class="hidden sm:inline text-xs font-bold text-stone-500 truncate max-w-xs ml-1">로직 아레나 데모</span>
           <button id="toggleConceptBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-forest-50 border border-forest-200 text-forest-800 text-[11px] font-bold">원리</button>
         </div>
@@ -2020,9 +2020,12 @@ ${p.bogi ? '<보기>\n' + p.bogi : ''}
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div class="bg-white rounded-3xl border-2 border-forest-300 p-5 space-y-3 shadow-2xs">
               <span class="text-[10.5px] font-extrabold px-2.5 py-0.5 rounded-full bg-forest-100 text-forest-900">기본 페이스 · 영점잡기</span>
-              <div class="text-base font-extrabold text-forest-950">🎯 영점잡기 (408문항)</div>
-              <p class="text-xs text-stone-500 leading-relaxed">기출 핵심 문항으로 40초 패스 판단과 2지선다 30초 페이스 감각을 잡는 집중 훈련 세트입니다.</p>
-              <button type="button" data-loadbook="zero" class="load-book-btn w-full py-2.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-amber-300 text-xs font-extrabold">영점잡기 불러오기 →</button>
+              <div class="text-base font-extrabold text-forest-950">🎯 영점잡기 (원문 408 · 변형 389)</div>
+              <p class="text-xs text-stone-500 leading-relaxed">기출 핵심 문항과 LEETPACE 변형(DAY 01~14)으로 40초 패스 판단과 2지선다 페이스 감각을 잡는 집중 훈련 세트입니다.</p>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-loadbook="zero" class="load-book-btn py-2.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-amber-300 text-xs font-extrabold">영점잡기 원문 →</button>
+                <button type="button" data-loadbook="zero_variant" class="load-book-btn py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold">영점잡기 변형 (14일) →</button>
+              </div>
             </div>
             <div class="bg-white rounded-3xl border border-cream-200 p-5 space-y-3 shadow-2xs">
               <span class="text-[10.5px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">실전 타임어택 · 2027 대비</span>
